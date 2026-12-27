@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>VaultSeed Hub v4</title>
-<meta name="theme-color" content="#0f172a" />
+<title>Seed Vault Hub</title>
+<meta name="theme-color" content="#0b1020" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="apple-touch-icon" href="9479.jpg" />
@@ -22,168 +22,188 @@
     --amber: #f59e0b;
     --purple: #c084fc;
     --pink: #f472b6;
-    --gold: #eab308;
     --rose: #fb7185;
     --radius: 14px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    background: radial-gradient(circle at top right, rgba(192,132,252,0.10), transparent 40%),
-                radial-gradient(circle at top left, rgba(34,211,238,0.09), transparent 42%),
-                var(--bg);
+    background: var(--bg);
     color: var(--text);
     min-height: 100vh;
-    padding-bottom: 52px;
+    padding-bottom: 72px;
   }
 
-  /* Multi-color header */
+  /* Clean Header */
   header {
     position: sticky;
     top: 0;
     z-index: 40;
-    background: rgba(11, 16, 32, 0.92);
+    background: rgba(11, 16, 32, 0.96);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
-    padding: 12px 16px;
+    padding: 10px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+    gap: 10px;
   }
   .brand {
     display: flex;
     align-items: center;
     gap: 10px;
     cursor: pointer;
+    min-width: 0;
   }
   .brand-badge {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--cyan), var(--purple), var(--green));
-    padding: 2px;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    flex-shrink: 0;
-  }
-  .brand-badge-inner {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
+    border: 1.5px solid var(--green);
     background: var(--surface);
     display: grid;
     place-items: center;
     font-weight: 800;
-    font-size: 13px;
-    color: var(--cyan);
+    font-size: 12px;
+    color: var(--green);
     overflow: hidden;
+    flex-shrink: 0;
   }
   .brand-badge img { width: 100%; height: 100%; object-fit: cover; }
   .brand h1 {
     font-size: 16px;
     font-weight: 800;
-    background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink), var(--amber));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--text);
+    white-space: nowrap;
   }
-  .brand small { display: block; font-size: 11px; color: var(--muted); }
+  .header-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
-  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   button, .btn {
     background: var(--surface-2);
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 8px 12px;
-    font-size: 13px;
+    padding: 7px 11px;
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
-    transition: 0.15s ease;
+    transition: 0.14s ease;
   }
-  button:hover { border-color: var(--cyan); transform: translateY(-1px); }
-  .btn-primary {
-    background: linear-gradient(135deg, var(--cyan), var(--purple));
-    color: #070b14;
-    border: none;
-    font-weight: 800;
-  }
+  button:hover { border-color: var(--cyan); }
+  button:active { transform: scale(0.97); }
+  .btn-primary { background: var(--green); color: #052e16; border-color: var(--green); font-weight: 800; }
   .btn-danger { color: var(--rose); border-color: rgba(251, 113, 133, 0.4); }
-  .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+  .btn-sm { padding: 5px 8px; font-size: 11.5px; border-radius: 8px; }
+  .btn-learn { background: rgba(192, 132, 252, 0.16); color: var(--purple); border-color: rgba(192, 132, 252, 0.45); }
 
-  main { max-width: 1140px; margin: 0 auto; padding: 18px 16px; }
+  main { max-width: 1140px; margin: 0 auto; padding: 14px 14px; }
   .hidden { display: none !important; }
 
-  /* Hero */
+  /* Interactive Toast / Feedback Bar */
+  .feedback-bar {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 90;
+    background: #0f172a;
+    border: 1px solid var(--cyan);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+    max-width: 92vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+  }
+  .feedback-bar.show { opacity: 1; }
+
+  /* Hub */
   .hub-hero {
-    background: linear-gradient(135deg, rgba(34,211,238,0.16), rgba(192,132,252,0.14) 52%, rgba(244,114,182,0.14) 100%);
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 20px;
-    margin-bottom: 18px;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
   }
-  .hub-stats { display: grid; grid-template-columns: repeat(2, minmax(110px, 1fr)); gap: 10px; width: 100%; max-width: 460px; }
-  .stat { background: rgba(11, 16, 32, 0.72); padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); }
-  .stat strong { display: block; font-size: 20px; }
-  .stat:nth-child(1) strong { color: var(--cyan); }
-  .stat:nth-child(2) strong { color: var(--green); }
-  .stat:nth-child(3) strong { color: var(--amber); }
-  .stat:nth-child(4) strong { color: var(--purple); }
-  .stat span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .hub-stats { display: grid; grid-template-columns: repeat(4, minmax(70px, 1fr)); gap: 8px; width: 100%; }
+  .stat {
+    background: var(--surface-2);
+    padding: 10px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer;
+    text-align: left;
+  }
+  .stat:hover { border-color: var(--cyan); }
+  .stat strong { display: block; font-size: 18px; color: var(--cyan); }
+  .stat span { font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
 
-  /* Color-coded Prism Grid */
+  /* Daily Vault Fact */
+  .tip-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--amber);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+  }
+  .tip-card:hover { border-color: var(--amber); }
+  .tip-label { font-size: 10.5px; font-weight: 800; color: var(--amber); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+  .tip-text { font-size: 12.8px; color: #e2e8f0; line-height: 1.4; }
+
   .prism-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
   }
   .tile {
     background: var(--surface);
     border: 1px solid var(--border);
     border-top: 3px solid var(--tile-color, var(--cyan));
-    border-radius: 16px;
-    padding: 18px;
+    border-radius: 14px;
+    padding: 16px;
     cursor: pointer;
-    transition: transform 0.15s ease, border-color 0.15s ease;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
-  .tile:hover { transform: translateY(-2px); border-color: var(--tile-color, var(--cyan)); }
-  .tile .icon {
-    width: 42px; height: 42px; border-radius: 12px;
-    display: grid; place-items: center; font-size: 18px;
-    background: color-mix(in srgb, var(--tile-color, var(--cyan)) 18%, transparent);
-    color: var(--tile-color, var(--cyan));
-    overflow: hidden;
-  }
-  .tile .icon img { width: 100%; height: 100%; object-fit: cover; }
-  .tile h2 { font-size: 16px; color: var(--text); }
-  .tile p { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+  .tile:hover { border-color: var(--tile-color, var(--cyan)); }
+  .tile h2 { font-size: 15.5px; }
+  .tile p { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
   .tile .pill {
     margin-top: auto;
     align-self: flex-start;
     font-size: 11px;
     font-weight: 700;
-    padding: 3px 9px;
+    padding: 3px 8px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--tile-color, var(--cyan)) 16%, var(--surface-2));
+    background: var(--surface-2);
     color: var(--tile-color, var(--cyan));
   }
 
-  /* Toolbar & Index Bar */
+  /* Toolbar & Exact Vault # Pull-Up Bar */
   .toolbar {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 14px;
+    gap: 8px;
+    margin-bottom: 12px;
     align-items: center;
   }
   input[type="text"], input[type="number"], select, textarea {
@@ -191,12 +211,13 @@
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 9px 12px;
-    font-size: 13.5px;
+    padding: 9px 11px;
+    font-size: 13px;
     outline: none;
   }
   input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
-  .search-input { flex: 1; min-width: 220px; }
+  .search-input { flex: 1; min-width: 200px; }
+
   .index-bar {
     display: flex;
     flex-wrap: wrap;
@@ -205,29 +226,39 @@
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   .index-chip {
-    min-width: 34px;
+    min-width: 36px;
     text-align: center;
-    padding: 4px 6px;
+    padding: 5px 7px;
     font-size: 11.5px;
     font-weight: 700;
-    border-radius: 7px;
+    border-radius: 8px;
     background: var(--surface-2);
+    border: 1px solid transparent;
     color: var(--text);
     cursor: pointer;
   }
+  .index-chip:hover { border-color: var(--cyan); }
   .index-chip.active {
-    background: rgba(34,211,238,0.18);
-    border-color: var(--cyan);
-    color: var(--cyan);
+    background: rgba(34, 197, 94, 0.18);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .pinned-box {
+    background: var(--surface);
+    border: 1px solid var(--green);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
   }
 
   /* Cards */
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
     gap: 12px;
   }
   .card {
@@ -238,17 +269,14 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    cursor: pointer;
   }
+  .card:hover { border-color: var(--cyan); }
   .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .breeder-row { display: flex; align-items: center; gap: 8px; }
-  .breeder-logo {
-    width: 28px; height: 28px; border-radius: 7px; object-fit: cover;
-    border: 1px solid var(--border); background: var(--surface-2); flex-shrink: 0;
-  }
   .vnum {
     display: inline-block;
-    background: linear-gradient(135deg, var(--green), var(--cyan));
-    color: #04130b;
+    background: var(--green);
+    color: #052e16;
     font-weight: 800;
     font-size: 11px;
     padding: 2px 7px;
@@ -258,20 +286,29 @@
   .id-tag {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11px;
-    color: var(--purple);
-    background: rgba(192,132,252,0.14);
+    color: var(--cyan);
+    background: var(--surface-2);
     padding: 2px 6px;
     border-radius: 6px;
     white-space: nowrap;
   }
   .card h3 { font-size: 14.5px; line-height: 1.3; }
   .meta { font-size: 12px; color: var(--muted); }
-  .lineage { font-size: 12.5px; color: #e2e8f0; background: rgba(255,255,255,0.03); padding: 7px 9px; border-radius: 8px; }
+  .meta-term {
+    color: var(--cyan);
+    text-decoration: underline dotted;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .lineage { font-size: 12.5px; color: #e2e8f0; background: var(--surface-2); padding: 7px 9px; border-radius: 8px; }
   .flags { display: flex; flex-wrap: wrap; gap: 5px; }
   .flag {
-    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
-    background: rgba(34, 211, 238, 0.14); color: var(--cyan);
+    font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    background: rgba(34, 211, 238, 0.14); color: var(--cyan); cursor: pointer;
+    border: 1px solid transparent;
   }
+  .flag:hover { border-color: currentColor; }
   .flag.warn { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
   .flag.herm { background: rgba(244, 114, 182, 0.16); color: var(--pink); }
   .flag.sg { background: rgba(34, 197, 94, 0.16); color: var(--green); }
@@ -282,39 +319,105 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
   }
+  .count-controls { display: flex; align-items: center; gap: 5px; }
 
-  /* Breeder Logo Manager */
   .panel {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 14px;
+    padding: 15px;
+    margin-bottom: 12px;
   }
-  .logo-grid {
+  .soak-item {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* Collapsible Playbook */
+  details.playbook {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+  }
+  details.playbook summary {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--cyan);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  details.playbook summary::after { content: 'Tap to toggle'; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .playbook-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 10px;
-    margin-top: 10px;
+    margin-top: 12px;
   }
-  .logo-card {
+  .pb-item {
     background: var(--surface-2);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .pb-item strong { display: block; color: var(--green); margin-bottom: 4px; font-size: 12.5px; }
+
+  /* Punnett Square */
+  .punnett-table {
+    width: 100%;
+    max-width: 420px;
+    border-collapse: collapse;
+    margin: 12px 0;
+  }
+  .punnett-table th, .punnett-table td {
+    border: 1px solid var(--border);
+    padding: 10px;
+    text-align: center;
+    font-size: 13px;
+  }
+  .punnett-table th { background: var(--surface-2); color: var(--cyan); font-weight: 800; }
+  .punnett-table td { background: rgba(25, 36, 64, 0.55); }
+  .geno-pill { display: inline-block; padding: 2px 7px; border-radius: 6px; font-weight: 800; font-size: 12px; background: rgba(34,197,94,0.16); color: var(--green); margin-bottom: 3px; }
+  .geno-recessive { background: rgba(192,132,252,0.18); color: var(--purple); }
+  .prob-bars { display: grid; gap: 8px; margin-top: 10px; }
+  .prob-row { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+  .prob-track { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .prob-fill { height: 100%; border-radius: 999px; }
+
+  /* Glossary Grid */
+  .glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .gloss-card {
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    padding: 12px;
   }
-  .logo-card-top { display: flex; align-items: center; gap: 8px; }
-  .logo-card img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; background: #0b1020; }
-  .logo-card strong { font-size: 12.5px; line-height: 1.25; }
+  .gloss-card strong { color: var(--cyan); font-size: 14px; display: block; margin-bottom: 4px; }
+  .gloss-card p { font-size: 12.5px; color: #e2e8f0; line-height: 1.4; }
+
+  /* Lineage Modal Box */
+  .tree-node {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--green);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: 8px;
+  }
+  .tree-node.male { border-left-color: var(--cyan); }
 
   /* Modal */
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
-    display: grid; place-items: center; z-index: 60; padding: 16px;
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.76);
+    display: grid; place-items: center; z-index: 60; padding: 14px;
   }
   .modal {
     background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
@@ -325,28 +428,20 @@
   .form-group { display: flex; flex-direction: column; gap: 4px; }
   .form-group.full { grid-column: 1 / -1; }
   .form-group label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-  .soak-item {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
-  }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="brand" onclick="openView('hub')">
-    <div class="brand-badge">
-      <div class="brand-badge-inner" id="headerLogo">SG</div>
-    </div>
-    <div>
-      <h1>VaultSeed Hub v4</h1>
-      <small>Multi-Color Vault &amp; Breeder Logos</small>
-    </div>
+  <div class="brand" onclick="openView('hub'); notify('Returned to Seed Vault Hub');">
+    <div class="brand-badge" id="headerLogo">SV</div>
+    <h1>Seed Vault Hub</h1>
   </div>
   <div class="header-actions">
-    <button onclick="openView('hub')">Hub</button>
-    <button onclick="openView('catalog', 'all')">Vault</button>
-    <button class="btn-primary" onclick="openModal()">+ Add Seed</button>
+    <button onclick="openView('hub'); notify('Hub view');">Hub</button>
+    <button onclick="openView('catalog', 'all'); notify('Full vault opened');">Vault</button>
+    <button onclick="openView('learn'); notify('Breeding Lab & Punnett Calculator');">Lab</button>
+    <button class="btn-primary" onclick="openModal()">+ Add</button>
   </div>
 </header>
 
@@ -355,53 +450,64 @@
   <section id="view-hub">
     <div class="hub-hero">
       <div>
-        <h2 style="font-size:20px;margin-bottom:4px;">Your Genetics Vault</h2>
-        <p style="color:var(--muted);font-size:13px;">Color-coded categories, breeder logos, and local browser persistence.</p>
+        <h2 style="font-size:18px;margin-bottom:3px;">Inventory &amp; Cross Index</h2>
+        <p style="color:var(--muted);font-size:12.5px;">Tap any stat, tile, flag, generation tag, or number chip to learn or inspect.</p>
       </div>
       <div class="hub-stats">
-        <div class="stat"><strong id="statTotal">0</strong><span>Entries</span></div>
-        <div class="stat"><strong id="statSG">43</strong><span>SG Crosses</span></div>
-        <div class="stat"><strong id="statSeeds">0</strong><span>Total Seeds</span></div>
-        <div class="stat"><strong id="statSoaks">0</strong><span>Active Soaks</span></div>
+        <button class="stat" onclick="openView('catalog', 'all'); notify('Showing all vault entries');">
+          <strong id="statTotal">0</strong><span>Entries</span>
+        </button>
+        <button class="stat" onclick="openView('catalog', 'sg'); notify('Showing Supreme Green #1–#43');">
+          <strong id="statSG">43</strong><span>SG #1–#43</span>
+        </button>
+        <button class="stat" onclick="notify('Total seeds across all logged packs: ' + getTotalSeeds());">
+          <strong id="statSeeds">0</strong><span>Seeds</span>
+        </button>
+        <button class="stat" onclick="openView('soaks'); notify('Opened Soak Log');">
+          <strong id="statSoaks">0</strong><span>Soaks</span>
+        </button>
       </div>
     </div>
 
+    <!-- Daily Vault Fact / Breeder Tip -->
+    <div class="tip-card" onclick="nextTip()">
+      <div>
+        <div class="tip-label">Daily Vault Fact &amp; Breeder Tip (Tap for next)</div>
+        <div class="tip-text" id="dailyTipText"></div>
+      </div>
+      <button class="btn-sm" onclick="event.stopPropagation(); nextTip();">Next →</button>
+    </div>
+
     <div class="prism-grid">
-      <div class="tile" style="--tile-color:var(--green);" onclick="openView('catalog', 'sg')">
-        <div class="icon" id="tileSGIcon">🌿</div>
+      <div class="tile" style="--tile-color:var(--green);" onclick="openView('catalog', 'sg'); notify('Supreme Green #1–#43 loaded');">
         <h2>Supreme Green (#1–#43)</h2>
-        <p>All 43 personal crosses mapped to their physical vault number with quick-jump chips.</p>
+        <p>Exact vault-number lookup. #1 is Trufflez #1 × KayDee1; #2 is Tuff (clone) × Guicy G.</p>
         <span class="pill" id="pillSG">43 crosses</span>
       </div>
-      <div class="tile" style="--tile-color:var(--cyan);" onclick="openView('catalog', 'all')">
-        <div class="icon">🗄️</div>
+      <div class="tile" style="--tile-color:var(--purple);" onclick="openView('learn'); notify('Punnett Square & Breeding Glossary opened');">
+        <h2>Genetics Lab &amp; Punnett</h2>
+        <p>Interactive trait calculator (Photo/Auto, THC/CBD, Herm odds) + tappable F1/F2/IBL glossary.</p>
+        <span class="pill">Interactive Tool</span>
+      </div>
+      <div class="tile" style="--tile-color:var(--cyan);" onclick="openView('catalog', 'all'); notify('All vault entries loaded');">
         <h2>All Vault Entries</h2>
-        <p>Search by cultivar, breeder, lineage, pack ID, or vault number (#40, 41, sg-40).</p>
+        <p>Search cultivars, breeders, lineages, or exact # vault numbers. Tap tags to learn.</p>
         <span class="pill" id="pillAll">0 entries</span>
       </div>
-      <div class="tile" style="--tile-color:var(--purple);" onclick="openView('catalog', 'commercial')">
-        <div class="icon">📦</div>
-        <h2>Commercial Packs</h2>
-        <p>Seedsman, Humboldt Seed Co., Riot Seeds, Exotic Genetix, Ethos, In House, Aficionado &amp; more.</p>
-        <span class="pill" id="pillComm">0 packs</span>
-      </div>
-      <div class="tile" style="--tile-color:var(--pink);" onclick="openView('catalog', 'bagseed')">
-        <div class="icon">🧪</div>
-        <h2>Bagseeds &amp; COAs</h2>
-        <p>Codes MO flower-jar bagseeds flagged Open/Herm Pollination with COA notes.</p>
-        <span class="pill" id="pillBag">0 bagseeds</span>
-      </div>
-      <div class="tile" style="--tile-color:var(--amber);" onclick="openView('soaks')">
-        <div class="icon">💧</div>
-        <h2>Soak &amp; Germ Log</h2>
-        <p>Track germination start times, elapsed hours, and quick soak timers.</p>
+      <div class="tile" style="--tile-color:var(--amber);" onclick="openView('soaks'); notify('Soak Log & Germ Playbook opened');">
+        <h2>Soak Log &amp; Playbook</h2>
+        <p>Active timers paired with soak window, taproot transition, and seed storage math.</p>
         <span class="pill" id="pillSoaks">0 active</span>
       </div>
-      <div class="tile" style="--tile-color:var(--gold);" onclick="openView('backup')">
-        <div class="icon">🎨</div>
-        <h2>Breeder Logos &amp; Backup</h2>
-        <p>Attach logos for Riot Seeds, Exotic Genetix, Ethos, In House, Humboldt, Aficionado, Freeborn &amp; export JSON.</p>
-        <span class="pill">Logos + JSON</span>
+      <div class="tile" style="--tile-color:var(--pink);" onclick="openView('catalog', 'bagseed'); notify('Bagseeds & COAs filtered');">
+        <h2>Bagseeds &amp; COAs</h2>
+        <p>Codes MO flower-jar bagseeds flagged Open/Herm Pollination.</p>
+        <span class="pill" id="pillBag">0 bagseeds</span>
+      </div>
+      <div class="tile" style="--tile-color:var(--cyan);" onclick="openView('backup'); notify('Backup & Icon settings opened');">
+        <h2>Backup &amp; App Icon</h2>
+        <p>Set 9479.jpg for the header/home icon and export or restore JSON backups.</p>
+        <span class="pill">JSON Backup</span>
       </div>
     </div>
   </section>
@@ -409,59 +515,113 @@
   <!-- CATALOG -->
   <section id="view-catalog" class="hidden">
     <div class="toolbar">
-      <input id="searchInput" class="search-input" type="text" placeholder="Search #40, 41, sg-40, cultivar, breeder, lineage..." oninput="renderCatalog()" />
-      <select id="filterSelect" onchange="renderCatalog()">
+      <input id="searchInput" class="search-input" type="text" placeholder="Search cultivar, breeder, lineage, or #number..." oninput="renderCatalog()" />
+      <select id="filterSelect" onchange="activeVaultChip=null; renderCatalog(); notify('Filter: ' + this.options[this.selectedIndex].text);">
         <option value="all">All Entries</option>
         <option value="sg">Supreme Green (#1–#43)</option>
         <option value="commercial">Commercial Packs</option>
         <option value="bagseed">Bagseeds / Open-Herm</option>
         <option value="ref">SG Parent Ref Lines</option>
       </select>
-      <button onclick="clearFilters()">Reset</button>
+      <button onclick="clearFilters(); notify('Filters cleared');">Reset</button>
     </div>
+
     <div id="sgIndexBar" class="index-bar"></div>
+    <div id="pinnedVaultCard" class="pinned-box hidden"></div>
     <div id="catalogGrid" class="cards"></div>
   </section>
 
-  <!-- SOAKS -->
+  <!-- SOAKS + LAB & GERM PLAYBOOK -->
   <section id="view-soaks" class="hidden">
+    <details class="playbook" open>
+      <summary>Lab &amp; Germ Playbook</summary>
+      <div class="playbook-grid">
+        <div class="pb-item">
+          <strong>1. Soak Window (12–24 hrs)</strong>
+          Use plain pH'd water (~5.8–6.5) kept warm at 75–78°F in the dark. Gentle tap after 12 hrs checks the sink test—sinking means the coat took on water. Don't drown past 36 hrs.
+        </div>
+        <div class="pb-item">
+          <strong>2. Taproot Transition</strong>
+          Move to a damp (wrung-out, never dripping) paper towel or starter cube once cracked. Plant taproot-down ¼"–½" deep before it gets fuzzy or over ½" long to avoid damage.
+        </div>
+        <div class="pb-item">
+          <strong>3. Seed Storage Math</strong>
+          Target cool, dark, and dry: ~40–45°F with low relative humidity (20–30% RH) inside an airtight vial or bag with desiccant. Every ~9°F drop roughly doubles seed lifespan.
+        </div>
+      </div>
+    </details>
+
     <div class="panel">
-      <h2 style="font-size:17px;margin-bottom:10px;color:var(--amber);">Start New Soak</h2>
+      <h2 style="font-size:16px;margin-bottom:10px;color:var(--amber);">Start New Soak</h2>
       <div class="toolbar" style="margin-bottom:0;">
-        <input id="soakLabel" class="search-input" type="text" placeholder="Cultivar / Vault # (e.g. #40 Jelly Rancher × KD1)" />
-        <input id="soakCount" type="number" min="1" value="1" style="width:90px;" />
+        <input id="soakLabel" class="search-input" type="text" placeholder="Cultivar / Vault # (e.g. #1 Trufflez #1 × KayDee1)" />
+        <input id="soakCount" type="number" min="1" value="1" style="width:86px;" />
         <button class="btn-primary" onclick="addSoak()">Start Soak</button>
       </div>
     </div>
     <div class="panel">
-      <h2 style="font-size:17px;margin-bottom:6px;">Active &amp; Logged Soaks</h2>
+      <h2 style="font-size:16px;margin-bottom:6px;">Active &amp; Logged Soaks</h2>
       <div id="soakList"></div>
     </div>
   </section>
 
-  <!-- BACKUP & LOGOS -->
+  <!-- GENETICS LAB (PUNNETT CALCULATOR + GLOSSARY) -->
+  <section id="view-learn" class="hidden">
+    <div class="panel">
+      <h2 style="font-size:17px;margin-bottom:4px;color:var(--purple);">Punnett Square &amp; Trait Inheritance Calculator</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Pick a classic single-gene trait and two parent genotypes to inspect F1/F2 Mendelian odds.</p>
+      <div class="form-grid" style="max-width:620px;">
+        <div class="form-group full">
+          <label>Trait Model</label>
+          <select id="punnettTrait" onchange="renderPunnett()">
+            <option value="photo">Photoperiod (P) vs. Autoflower (p — recessive)</option>
+            <option value="chem">Chemotype: High-THC (T) vs. CBD (t — codominant Tt = 1:1)</option>
+            <option value="herm">Intersex / Herm Sensitivity (S = stable, s = prone)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Mother (♀ — listed first)</label>
+          <select id="punnettP1" onchange="renderPunnett()">
+            <option value="PP">PP (Homozygous Dominant)</option>
+            <option value="Pp" selected>Pp (Heterozygous Carrier)</option>
+            <option value="pp">pp (Homozygous Recessive)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Father / Donor (♂ — listed second)</label>
+          <select id="punnettP2" onchange="renderPunnett()">
+            <option value="PP">PP (Homozygous Dominant)</option>
+            <option value="Pp" selected>Pp (Heterozygous Carrier)</option>
+            <option value="pp">pp (Homozygous Recessive)</option>
+          </select>
+        </div>
+      </div>
+      <div id="punnettOutput"></div>
+    </div>
+
+    <div class="panel">
+      <h2 style="font-size:17px;margin-bottom:4px;color:var(--cyan);">Breeding Glossary</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">You can also tap any tag or type label directly on a vault card to pop these definitions.</p>
+      <div id="glossaryGrid" class="glossary-grid"></div>
+    </div>
+  </section>
+
+  <!-- BACKUP & ICON -->
   <section id="view-backup" class="hidden">
     <div class="panel">
-      <h2 style="font-size:17px;margin-bottom:6px;color:var(--cyan);">Supreme Green Hub Logo (9479.jpg)</h2>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Upload your circular 9479.jpg badge for the header and Supreme Green tile.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-        <input type="file" accept="image/*" onchange="handleHubLogoUpload(event)" />
-        <button class="btn-danger btn-sm" onclick="clearHubLogo()">Remove</button>
+      <h2 style="font-size:16px;margin-bottom:6px;color:var(--green);">App Icon (9479.jpg)</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Optional local override for the header badge. Keep 9479.jpg in the repo root for Add to Home Screen.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input type="file" accept="image/*" onchange="handleIconUpload(event)" />
+        <button class="btn-danger btn-sm" onclick="clearIcon()">Reset Icon</button>
       </div>
     </div>
-
     <div class="panel">
-      <h2 style="font-size:17px;margin-bottom:6px;color:var(--purple);">Breeder Logos (Saved Locally)</h2>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:8px;">Upload the breeder images you shared (Riot Seeds, Exotic Genetix, Ethos, In House Genetics, Humboldt Seed Company, Aficionado, Freeborn Selections) to show them on every matching vault card.</p>
-      <div id="breederLogoGrid" class="logo-grid"></div>
-    </div>
-
-    <div class="panel">
-      <h2 style="font-size:17px;margin-bottom:8px;color:var(--gold);">JSON Backup &amp; Restore</h2>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-        <button class="btn-primary" onclick="exportBackup()">Export JSON Backup</button>
+      <h2 style="font-size:16px;margin-bottom:8px;color:var(--cyan);">JSON Backup &amp; Restore</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn-primary" onclick="exportBackup()">Export JSON</button>
         <label class="btn" style="cursor:pointer;">
-          Import JSON Backup
+          Import JSON
           <input type="file" accept="application/json" style="display:none;" onchange="importBackup(event)" />
         </label>
         <button class="btn-danger" onclick="resetDefaults()">Reset Defaults</button>
@@ -470,13 +630,37 @@
   </section>
 </main>
 
-<!-- MODAL -->
+<div id="feedbackBar" class="feedback-bar"></div>
+
+<!-- GLOSSARY POPUP MODAL -->
+<div id="glossaryModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeGlossaryModal()">
+  <div class="modal" style="max-width:440px;">
+    <h2 id="gmTitle" style="color:var(--cyan);">Term</h2>
+    <p id="gmBody" style="font-size:13.5px;line-height:1.5;color:#e2e8f0;"></p>
+    <div style="display:flex;justify-content:flex-end;">
+      <button class="btn-primary" onclick="closeGlossaryModal()">Got it</button>
+    </div>
+  </div>
+</div>
+
+<!-- LINEAGE TREE MODAL -->
+<div id="lineageModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeLineageModal()">
+  <div class="modal" style="max-width:520px;">
+    <h2 id="lmTitle" style="color:var(--green);">Lineage Breakdown</h2>
+    <div id="lmBody"></div>
+    <div style="display:flex;justify-content:flex-end;">
+      <button class="btn-primary" onclick="closeLineageModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / EDIT MODAL -->
 <div id="packModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
   <div class="modal">
     <h2 id="modalTitle">Edit Entry</h2>
     <div class="form-grid">
       <div class="form-group"><label>Pack ID</label><input id="mId" type="text" /></div>
-      <div class="form-group"><label>Vault #</label><input id="mVaultNum" type="number" min="1" /></div>
+      <div class="form-group"><label>Exact Vault #</label><input id="mVaultNum" type="number" min="1" /></div>
       <div class="form-group full"><label>Cultivar / Cross Name</label><input id="mCultivar" type="text" /></div>
       <div class="form-group"><label>Breeder</label><input id="mBreeder" type="text" /></div>
       <div class="form-group"><label>Seed Count</label><input id="mCount" type="number" min="0" /></div>
@@ -500,20 +684,6 @@
 const STORAGE_PACKS = 'vaultseed_hub_v4_packs';
 const STORAGE_SOAKS = 'vaultseed_hub_v4_soaks';
 const STORAGE_LOGO  = 'vaultseed_hub_v4_logo';
-const STORAGE_BREEDER_LOGOS = 'vaultseed_hub_v4_breeder_logos';
-
-const FEATURED_BREEDERS = [
-  'Supreme Green',
-  'Riot Seeds',
-  'Exotic Genetix',
-  'Ethos',
-  'In House Genetics',
-  'Humboldt Seed Company',
-  'Aficionado Seed Company',
-  'Freeborn Selections',
-  'Seedsman',
-  'Codes MO'
-];
 
 const DEFAULT_PACKS = [
   // === 43 SUPREME GREEN CROSSES (#1 - #43) ===
@@ -613,95 +783,183 @@ const DEFAULT_PACKS = [
   { id:"sg-ref-14", breeder:"Compound Genetics", cultivar:"Stay Puft", lineage:"Compound Genetics line", type:"Reg", generation:"P", count:0, storage:"Vault", flags:["Derived from SG Crosses","Verify Count"], notes:"Backfilled from Supreme Green #38." }
 ];
 
+const GLOSSARY = {
+  'F1': 'First filial generation from crossing two distinct parents. When both parents are stabilized, F1 offspring are vigorous (hybrid vigor) and relatively uniform.',
+  'F2': 'Second filial generation made by crossing two F1 siblings (like SG #28 G.G. × G.G. F2). Genes segregate here—expect maximum phenotype variety for pheno-hunting.',
+  'IBL': 'Inbred Line (typically F5+ or heavily selected open-pollinated). Very uniform traits that breed true, though excessive inbreeding can reduce vigor (inbreeding depression).',
+  'Reg': 'Regular seeds produce both male and female plants (~50/50 split). Essential for making new pollen-donor crosses and keeping true breeding stock.',
+  'Fem': 'Feminized seeds are made by reversing a female plant to produce pollen with only X chromosomes, yielding ~99%+ female plants.',
+  'Auto Fem': 'Autoflowering feminized seeds flower by age rather than light cycle (recessive ruderalis trait). Crossing an Auto with a Photo yields 100% photoperiod F1s that carry the auto gene.',
+  'Bagseed': 'Seeds found inside finished flower. Because the pollen donor is usually unknown (stress herm or rogue pollen), treat lineage as maternal reference only.',
+  'Open/Herm Pollination': 'Flag indicating pollination occurred unintentionally or from an intersex plant. Offspring can be gems, but always watch closely for late-flower nanners.',
+  'Pollen Donor': 'The male (or reversed female) parent providing pollen. Always written SECOND in standard breeding notation: Female × Male.',
+  'Uncertain Male': 'Cross where two male donors (e.g., KayDee1 vs. Frozen Punch Mix) may have dusted the mother. Grow notes and terp profiles help narrow down the true father.',
+  'Derived from SG Crosses': 'Reference entry backfilled from a parent named inside Supreme Green crosses #1–#43 so you can trace lineage trees.',
+  'Bonus Mix': 'Vial containing more than one cross—like SG #32 which holds B.B.M. × G.G. plus 20 bonus B.D. × G.G. seeds.',
+  'Commercial': 'Packaged breeder release (Seedsman, HSC, Riot, etc.) rather than an in-house Supreme Green cross or dispensary bagseed.',
+  'Supreme Green': 'In-house vault series indexed strictly #1 through #43. Tap any # chip to pull that exact cross.',
+  'Selection': 'A specific keeper phenotype chosen from a seed hunt (e.g. Trufflez #1 vs #4) and kept as a mother or clone.'
+};
+
+const VAULT_TIPS = [
+  'Naming rule: Female (mother) always goes FIRST, Male (pollen donor) goes SECOND — e.g. #1 Trufflez #1 × KayDee1.',
+  'F2 is the goldmine for pheno-hunting: crossing two F1 siblings unlocks recessive traits that stayed hidden in the F1.',
+  'Selection intensity matters: popping 10 seeds lets you spot standouts, but popping 50–100+ is how breeders lock in rare traits.',
+  'Crossing a Photo (PP) × Auto (pp) gives 100% photoperiod F1s (Pp). Cross those F1s together (Pp × Pp) and ~25% of the F2 will be true autos (pp).',
+  'Always label pollen donors clearly and keep backup vials airtight at ~40–45°F in the dark. Every ~9°F drop roughly doubles seed lifespan.',
+  'Open-pollinated bagseeds are wildcards: you know the mother, not the father—great for fun hunts, risky for stabilized breeding projects.'
+];
+
+let tipIdx = Math.floor(Math.random() * VAULT_TIPS.length);
 let packs = JSON.parse(localStorage.getItem(STORAGE_PACKS) || 'null') || structuredClone(DEFAULT_PACKS);
 let soaks = JSON.parse(localStorage.getItem(STORAGE_SOAKS) || '[]');
-let breederLogos = JSON.parse(localStorage.getItem(STORAGE_BREEDER_LOGOS) || '{}');
 let editingId = null;
 let activeVaultChip = null;
+let toastTimer = null;
 
-function saveState() {
-  localStorage.setItem(STORAGE_PACKS, JSON.stringify(packs));
-  localStorage.setItem(STORAGE_SOAKS, JSON.stringify(soaks));
-  localStorage.setItem(STORAGE_BREEDER_LOGOS, JSON.stringify(breederLogos));
-  updateStats();
+function notify(msg) {
+  const el = document.getElementById('feedbackBar');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
 }
 
-function applyHubLogo() {
-  const data = localStorage.getItem(STORAGE_LOGO) || '9479.jpg';
-  const badge = document.getElementById('headerLogo');
-  const tile = document.getElementById('tileSGIcon');
-  badge.innerHTML = `<img src="${data}" alt="Supreme Green Logo" onerror="this.remove(); document.getElementById('headerLogo').textContent='SG';">`;
-  tile.innerHTML = `<img src="${data}" alt="Supreme Green Logo" onerror="this.remove(); document.getElementById('tileSGIcon').textContent='🌿';">`;
+function nextTip() {
+  tipIdx = (tipIdx + 1) % VAULT_TIPS.length;
+  document.getElementById('dailyTipText').textContent = VAULT_TIPS[tipIdx];
+  notify('Tip ' + (tipIdx + 1) + ' of ' + VAULT_TIPS.length);
 }
 
-function handleHubLogoUpload(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const r = new FileReader();
-  r.onload = () => { localStorage.setItem(STORAGE_LOGO, r.result); applyHubLogo(); };
-  r.readAsDataURL(file);
+function showTerm(term) {
+  const def = GLOSSARY[term];
+  if (!def) { notify(term); return; }
+  document.getElementById('gmTitle').textContent = term;
+  document.getElementById('gmBody').textContent = def;
+  document.getElementById('glossaryModal').classList.remove('hidden');
 }
-function clearHubLogo() { localStorage.removeItem(STORAGE_LOGO); applyHubLogo(); }
+function closeGlossaryModal() { document.getElementById('glossaryModal').classList.add('hidden'); }
 
-function getBreederLogo(breeder) {
-  if (!breeder) return null;
-  if (breederLogos[breeder]) return breederLogos[breeder];
-  const lower = breeder.toLowerCase();
-  if (lower.includes('humboldt') && breederLogos['Humboldt Seed Company']) return breederLogos['Humboldt Seed Company'];
-  if (lower.includes('aficionado') && breederLogos['Aficionado Seed Company']) return breederLogos['Aficionado Seed Company'];
-  if (lower.includes('freeborn') && breederLogos['Freeborn Selections']) return breederLogos['Freeborn Selections'];
-  if (lower.includes('in house') && breederLogos['In House Genetics']) return breederLogos['In House Genetics'];
-  if (lower.includes('exotic') && breederLogos['Exotic Genetix']) return breederLogos['Exotic Genetix'];
-  if (lower.includes('riot') && breederLogos['Riot Seeds']) return breederLogos['Riot Seeds'];
-  if (lower.includes('ethos') && breederLogos['Ethos']) return breederLogos['Ethos'];
+function findParentRef(name) {
+  const n = name.toLowerCase();
+  if (/truff|tuff/.test(n)) return packs.find(p => p.id === 'sg-ref-01');
+  if (/kd1|kaydee/.test(n)) return packs.find(p => p.id === 'sg-ref-02');
+  if (/color of space|c\.o\.s/.test(n)) return packs.find(p => p.id === 'sg-ref-03');
+  if (/g\.g|guicy/.test(n)) return packs.find(p => p.id === 'sg-ref-04');
+  if (/geist/.test(n)) return packs.find(p => p.id === 'sg-ref-05');
+  if (/critical kush.*barney/.test(n)) return packs.find(p => p.id === 'sg-ref-06');
+  if (/ltd\.?\s*sunset/.test(n)) return packs.find(p => p.id === 'sg-ref-07');
+  if (/purp.*urk/.test(n)) return packs.find(p => p.id === 'sg-ref-08');
+  if (/blue dream|b\.d\./.test(n)) return packs.find(p => p.id === 'sg-ref-09');
+  if (/r\.h\.c|red hot/.test(n)) return packs.find(p => p.id === 'sg-ref-10');
+  if (/red man/.test(n)) return packs.find(p => p.id === 'sg-ref-11');
+  if (/sunset sherb/.test(n)) return packs.find(p => p.id === 'sg-ref-12');
+  if (/kritical/.test(n)) return packs.find(p => p.id === 'sg-ref-13');
+  if (/stay puft/.test(n)) return packs.find(p => p.id === 'sg-ref-14');
+  if (/jelly rancher/.test(n)) return packs.find(p => p.id === 'hsc-01');
+  if (/blueberry muffin|b\.b\.m/.test(n)) return packs.find(p => p.id === 'hsc-02');
+  if (/blueberry cupcake/.test(n)) return packs.find(p => p.id === 'hsc-03');
+  if (/alaskan purple/.test(n)) return packs.find(p => p.id === 'b2-04');
+  if (/tm chad|trademark chad/.test(n)) return packs.find(p => p.id === 'c1-08');
   return null;
 }
 
-function renderBreederLogoGrid() {
-  const grid = document.getElementById('breederLogoGrid');
-  grid.innerHTML = FEATURED_BREEDERS.map(name => {
-    const img = getBreederLogo(name);
-    const initials = name.split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase();
-    return `
-      <div class="logo-card">
-        <div class="logo-card-top">
-          ${img ? `<img src="${img}" alt="${escapeHtml(name)}">` : `<div style="width:38px;height:38px;border-radius:8px;background:#0b1020;display:grid;place-items:center;font-weight:800;font-size:12px;color:var(--cyan);">${initials}</div>`}
-          <strong>${escapeHtml(name)}</strong>
-        </div>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <label class="btn btn-sm" style="cursor:pointer;flex:1;text-align:center;">
-            Upload
-            <input type="file" accept="image/*" style="display:none;" onchange="setBreederLogo('${escapeAttr(name)}', event)" />
-          </label>
-          ${img ? `<button class="btn-danger btn-sm" onclick="removeBreederLogo('${escapeAttr(name)}')">×</button>` : ''}
-        </div>
-      </div>
-    `;
-  }).join('');
+function openLineage(id) {
+  const p = packs.find(x => x.id === id);
+  if (!p) return;
+  const parts = (p.lineage || p.cultivar || '').split(/\s*[×x]\s*/);
+  const momName = (parts[0] || 'Unknown Mother').trim();
+  const dadName = (parts.slice(1).join(' × ') || 'Unknown / Open Pollen').trim();
+  const momRef = findParentRef(momName);
+  const dadRef = findParentRef(dadName);
+  const isF2 = (p.generation || '').toUpperCase() === 'F2';
+  const crossNote = isF2
+    ? '<strong>F2 Cross (Segregating):</strong> Expect wide trait variation—ideal for pheno-hunting keepers.'
+    : '<strong>F1 Polyhybrid / Outcross:</strong> Standard notation puts <em>Female (♀) × Male (♂)</em>. Expect hybrid vigor with moderate-to-high variation depending on how worked the parents are.';
+
+  document.getElementById('lmTitle').textContent = (p.vaultNum ? `#${p.vaultNum} ` : '') + p.cultivar;
+  document.getElementById('lmBody').innerHTML = `
+    <div class="lineage" style="margin-bottom:10px;">${crossNote}</div>
+    <div class="tree-node">
+      <div class="meta" style="color:var(--green);font-weight:700;">♀ MOTHER (Seed Plant — Listed First)</div>
+      <div style="font-size:14px;font-weight:700;margin:2px 0;">${escapeHtml(momName)}</div>
+      ${momRef ? `<div class="meta">Linked Vault Card: <strong>${escapeHtml(momRef.id)}</strong> — ${escapeHtml(momRef.breeder)} (${escapeHtml(momRef.lineage)})</div>` : `<div class="meta">No separate parent ref card linked yet.</div>`}
+    </div>
+    <div class="tree-node male">
+      <div class="meta" style="color:var(--cyan);font-weight:700;">♂ FATHER (Pollen Donor — Listed Second)</div>
+      <div style="font-size:14px;font-weight:700;margin:2px 0;">${escapeHtml(dadName)}</div>
+      ${dadRef ? `<div class="meta">Linked Vault Card: <strong>${escapeHtml(dadRef.id)}</strong> — ${escapeHtml(dadRef.breeder)} (${escapeHtml(dadRef.lineage)})</div>` : `<div class="meta">No separate donor ref card linked yet.</div>`}
+    </div>
+  `;
+  document.getElementById('lineageModal').classList.remove('hidden');
+}
+function closeLineageModal() { document.getElementById('lineageModal').classList.add('hidden'); }
+
+function renderPunnett() {
+  const trait = document.getElementById('punnettTrait').value;
+  const p1 = document.getElementById('punnettP1').value;
+  const p2 = document.getElementById('punnettP2').value;
+  const labels = {
+    photo: { dom:'Photoperiod', het:'Photoperiod (Auto carrier)', rec:'Autoflower (true breeding)', a:'P', b:'p' },
+    chem:  { dom:'High-THC', het:'Balanced 1:1 THC:CBD', rec:'High-CBD', a:'T', b:'t' },
+    herm:  { dom:'Stable (low herm)', het:'Carrier (watch stress)', rec:'Herm-prone', a:'S', b:'s' }
+  }[trait];
+
+  const g1 = [p1[0] === 'P' ? labels.a : labels.b, p1[1] === 'P' ? labels.a : labels.b];
+  const g2 = [p2[0] === 'P' ? labels.a : labels.b, p2[1] === 'P' ? labels.a : labels.b];
+  const norm = (x, y) => (x === labels.a || y === labels.a) ? (x === y ? x+y : labels.a+labels.b) : x+y;
+  const grid = [
+    [norm(g1[0], g2[0]), norm(g1[0], g2[1])],
+    [norm(g1[1], g2[0]), norm(g1[1], g2[1])]
+  ];
+  const flat = grid.flat();
+  const cDom = flat.filter(x => x === labels.a+labels.a).length * 25;
+  const cHet = flat.filter(x => x === labels.a+labels.b).length * 25;
+  const cRec = flat.filter(x => x === labels.b+labels.b).length * 25;
+
+  const cellHtml = g => `<span class="geno-pill ${g === labels.b+labels.b ? 'geno-recessive' : ''}">${g}</span>`;
+  document.getElementById('punnettOutput').innerHTML = `
+    <table class="punnett-table">
+      <tr><th>♀ \ ♂</th><th>${g2[0]}</th><th>${g2[1]}</th></tr>
+      <tr><th>${g1[0]}</th><td>${cellHtml(grid[0][0])}</td><td>${cellHtml(grid[0][1])}</td></tr>
+      <tr><th>${g1[1]}</th><td>${cellHtml(grid[1][0])}</td><td>${cellHtml(grid[1][1])}</td></tr>
+    </table>
+    <div class="prob-bars">
+      <div class="prob-row"><div><strong>${cDom}%</strong> — ${labels.dom} (${labels.a+labels.a})</div><div class="prob-track"><div class="prob-fill" style="width:${cDom}%;background:var(--green);"></div></div></div>
+      <div class="prob-row"><div><strong>${cHet}%</strong> — ${labels.het} (${labels.a+labels.b})</div><div class="prob-track"><div class="prob-fill" style="width:${cHet}%;background:var(--cyan);"></div></div></div>
+      <div class="prob-row"><div><strong>${cRec}%</strong> — ${labels.rec} (${labels.b+labels.b})</div><div class="prob-track"><div class="prob-fill" style="width:${cRec}%;background:var(--purple);"></div></div></div>
+    </div>
+  `;
 }
 
-function setBreederLogo(name, e) {
-  const file = e.target.files[0];
-  if (!file) return;
+function renderGlossary() {
+  document.getElementById('glossaryGrid').innerHTML = Object.entries(GLOSSARY).map(([k, v]) =>
+    `<div class="gloss-card"><strong>${escapeHtml(k)}</strong><p>${escapeHtml(v)}</p></div>`
+  ).join('');
+}
+
+function getTotalSeeds() { return packs.reduce((sum, p) => sum + (Number(p.count) || 0), 0); }
+function saveState() {
+  localStorage.setItem(STORAGE_PACKS, JSON.stringify(packs));
+  localStorage.setItem(STORAGE_SOAKS, JSON.stringify(soaks));
+  updateStats();
+}
+
+function applyIcon() {
+  const data = localStorage.getItem(STORAGE_LOGO) || '9479.jpg';
+  const badge = document.getElementById('headerLogo');
+  badge.innerHTML = `<img src="${data}" alt="Seed Vault Hub" onerror="this.remove(); document.getElementById('headerLogo').textContent='SV';">`;
+}
+function handleIconUpload(e) {
+  const file = e.target.files[0]; if (!file) return;
   const r = new FileReader();
-  r.onload = () => {
-    breederLogos[name] = r.result;
-    saveState();
-    renderBreederLogoGrid();
-    renderCatalog();
-  };
+  r.onload = () => { localStorage.setItem(STORAGE_LOGO, r.result); applyIcon(); notify('Header icon updated'); };
   r.readAsDataURL(file);
 }
-
-function removeBreederLogo(name) {
-  delete breederLogos[name];
-  saveState();
-  renderBreederLogoGrid();
-  renderCatalog();
-}
+function clearIcon() { localStorage.removeItem(STORAGE_LOGO); applyIcon(); notify('Header icon reset to 9479.jpg'); }
 
 function openView(name, filterVal) {
-  ['hub', 'catalog', 'soaks', 'backup'].forEach(v => {
+  ['hub', 'catalog', 'soaks', 'learn', 'backup'].forEach(v => {
     document.getElementById('view-' + v).classList.toggle('hidden', v !== name);
   });
   if (name === 'catalog') {
@@ -709,39 +967,64 @@ function openView(name, filterVal) {
     renderCatalog();
   }
   if (name === 'soaks') renderSoaks();
-  if (name === 'backup') renderBreederLogoGrid();
+  if (name === 'learn') { renderPunnett(); renderGlossary(); }
   updateStats();
 }
 
 function updateStats() {
-  const sgCount = packs.filter(p => p.breeder === 'Supreme Green' || (p.vaultNum >= 1 && p.vaultNum <= 43)).length;
-  const commCount = packs.filter(p => (p.flags || []).includes('Commercial')).length;
+  const sgCount = packs.filter(p => p.breeder === 'Supreme Green' && p.vaultNum >= 1 && p.vaultNum <= 43).length;
   const bagCount = packs.filter(p => (p.flags || []).includes('Bagseed')).length;
-  const totalSeeds = packs.reduce((sum, p) => sum + (Number(p.count) || 0), 0);
   document.getElementById('statTotal').textContent = packs.length;
   document.getElementById('statSG').textContent = sgCount;
-  document.getElementById('statSeeds').textContent = totalSeeds;
+  document.getElementById('statSeeds').textContent = getTotalSeeds();
   document.getElementById('statSoaks').textContent = soaks.length;
   document.getElementById('pillSG').textContent = sgCount + ' crosses';
   document.getElementById('pillAll').textContent = packs.length + ' entries';
-  document.getElementById('pillComm').textContent = commCount + ' packs';
   document.getElementById('pillBag').textContent = bagCount + ' bagseeds';
   document.getElementById('pillSoaks').textContent = soaks.length + ' active';
 }
 
 function buildIndexBar() {
   const bar = document.getElementById('sgIndexBar');
-  let html = `<button class="index-chip ${activeVaultChip === null ? 'active' : ''}" onclick="jumpVault(null)">All</button>`;
+  let html = `<button class="index-chip ${activeVaultChip === null ? 'active' : ''}" onclick="selectVaultChip(null)">All</button>`;
   for (let i = 1; i <= 43; i++) {
-    html += `<button class="index-chip ${activeVaultChip === i ? 'active' : ''}" onclick="jumpVault(${i})">#${i}</button>`;
+    html += `<button class="index-chip ${activeVaultChip === i ? 'active' : ''}" onclick="selectVaultChip(${i})">#${i}</button>`;
   }
   bar.innerHTML = html;
 }
 
-function jumpVault(num) {
+function selectVaultChip(num) {
   activeVaultChip = num;
-  document.getElementById('filterSelect').value = num ? 'sg' : document.getElementById('filterSelect').value;
-  document.getElementById('searchInput').value = num ? '#' + num : '';
+  if (num === null) {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('pinnedVaultCard').classList.add('hidden');
+    notify('Showing all matching entries');
+    renderCatalog();
+    return;
+  }
+  document.getElementById('filterSelect').value = 'sg';
+  document.getElementById('searchInput').value = '';
+  const match = packs.find(p => p.breeder === 'Supreme Green' && Number(p.vaultNum) === Number(num));
+  const pin = document.getElementById('pinnedVaultCard');
+  if (match) {
+    pin.classList.remove('hidden');
+    pin.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+        <div><span class="vnum">#${match.vaultNum}</span><strong>${escapeHtml(match.cultivar)}</strong></div>
+        <span class="id-tag">${escapeHtml(match.id)}</span>
+      </div>
+      <div class="lineage" style="margin-bottom:8px;">Lineage: ${escapeHtml(match.lineage || '—')} • Seeds: ${Number(match.count) || 0}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-sm btn-learn" onclick="openLineage('${escapeAttr(match.id)}')">Lineage Tree</button>
+        <button class="btn-sm btn-primary" onclick="quickSoak('${escapeAttr('#' + match.vaultNum + ' ' + match.cultivar)}')">Soak 1</button>
+        <button class="btn-sm" onclick="openModal('${escapeAttr(match.id)}')">Edit</button>
+      </div>
+    `;
+    notify(`#${match.vaultNum} → ${match.cultivar}`);
+  } else {
+    pin.classList.add('hidden');
+    notify(`No exact entry for #${num}`);
+  }
   renderCatalog();
 }
 
@@ -749,6 +1032,7 @@ function clearFilters() {
   activeVaultChip = null;
   document.getElementById('searchInput').value = '';
   document.getElementById('filterSelect').value = 'all';
+  document.getElementById('pinnedVaultCard').classList.add('hidden');
   renderCatalog();
 }
 
@@ -759,53 +1043,77 @@ function flagClass(f) {
   return 'flag';
 }
 
+function adjustCount(id, delta, ev) {
+  ev.stopPropagation();
+  const p = packs.find(x => x.id === id); if (!p) return;
+  p.count = Math.max(0, (Number(p.count) || 0) + delta);
+  saveState(); renderCatalog();
+  if (activeVaultChip && p.vaultNum === activeVaultChip) selectVaultChip(activeVaultChip);
+  notify(`${p.cultivar}: ${p.count} seed(s)`);
+}
+function quickSoak(label) {
+  soaks.unshift({ id: Date.now(), label, count: 1, start: Date.now() });
+  saveState(); notify(`Started soak: ${label}`);
+}
+
 function renderCatalog() {
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
   const f = document.getElementById('filterSelect').value;
-  const bar = document.getElementById('sgIndexBar');
-  bar.classList.toggle('hidden', f !== 'sg' && f !== 'all');
+  document.getElementById('sgIndexBar').classList.toggle('hidden', f !== 'sg' && f !== 'all');
   buildIndexBar();
 
   const filtered = packs.filter(p => {
     const flags = p.flags || [];
-    if (f === 'sg' && !(p.breeder === 'Supreme Green' || (p.vaultNum >= 1 && p.vaultNum <= 43))) return false;
+    if (f === 'sg' && !(p.breeder === 'Supreme Green' && p.vaultNum >= 1 && p.vaultNum <= 43)) return false;
     if (f === 'commercial' && !flags.includes('Commercial')) return false;
     if (f === 'bagseed' && !flags.includes('Bagseed')) return false;
     if (f === 'ref' && !flags.includes('Derived from SG Crosses')) return false;
+    if (activeVaultChip !== null && !q) {
+      return p.breeder === 'Supreme Green' && Number(p.vaultNum) === Number(activeVaultChip);
+    }
     if (!q) return true;
-    const cleanQ = q.replace(/^#/, '');
-    if (/^\d+$/.test(cleanQ) && p.vaultNum !== undefined && String(p.vaultNum) === cleanQ) return true;
-    return [p.id, p.vaultNum ? '#' + p.vaultNum : '', p.breeder, p.cultivar, p.lineage, p.type, p.generation, flags.join(' '), p.notes].join(' ').toLowerCase().includes(q);
+    const exactHash = q.match(/^#?(\d+)$/);
+    if (exactHash) {
+      const target = Number(exactHash[1]);
+      return p.breeder === 'Supreme Green' && Number(p.vaultNum) === target;
+    }
+    return [p.id, p.breeder, p.cultivar, p.lineage, p.type, p.generation, flags.join(' '), p.notes].join(' ').toLowerCase().includes(q);
   });
 
   const grid = document.getElementById('catalogGrid');
   if (!filtered.length) {
-    grid.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);">No matching seeds found.</div>`;
+    grid.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);">No matching entries.</div>`;
     return;
   }
 
-  grid.innerHTML = filtered.map(p => {
-    const logo = getBreederLogo(p.breeder);
-    return `
-      <div class="card">
-        <div class="card-head">
-          <h3>${p.vaultNum ? `<span class="vnum">#${p.vaultNum}</span>` : ''}${escapeHtml(p.cultivar)}</h3>
-          <span class="id-tag">${escapeHtml(p.id)}</span>
+  grid.innerHTML = filtered.map(p => `
+    <div class="card" onclick="notify('${escapeAttr((p.vaultNum ? '#' + p.vaultNum + ' ' : '') + p.cultivar + ' • ' + (Number(p.count)||0) + ' seeds')}')">
+      <div class="card-head">
+        <h3>${p.vaultNum ? `<span class="vnum">#${p.vaultNum}</span>` : ''}${escapeHtml(p.cultivar)}</h3>
+        <span class="id-tag">${escapeHtml(p.id)}</span>
+      </div>
+      <div class="meta">
+        ${escapeHtml(p.breeder)} •
+        <span class="meta-term" onclick="event.stopPropagation(); showTerm('${escapeAttr(p.type)}')">${escapeHtml(p.type || '—')}</span> •
+        <span class="meta-term" onclick="event.stopPropagation(); showTerm('${escapeAttr(p.generation)}')">${escapeHtml(p.generation || '—')}</span>
+      </div>
+      <div class="lineage">${escapeHtml(p.lineage || '—')}</div>
+      ${p.notes ? `<div class="meta">${escapeHtml(p.notes)}</div>` : ''}
+      <div class="flags">${(p.flags || []).map(fl => `<span class="${flagClass(fl)}" onclick="event.stopPropagation(); showTerm('${escapeAttr(fl)}')">${escapeHtml(fl)}</span>`).join('')}</div>
+      <div class="card-foot">
+        <div class="count-controls">
+          <button class="btn-sm" onclick="adjustCount('${escapeAttr(p.id)}', -1, event)">-</button>
+          <span style="font-size:12px;font-weight:700;color:var(--cyan);min-width:56px;text-align:center;">${Number(p.count) || 0} seeds</span>
+          <button class="btn-sm" onclick="adjustCount('${escapeAttr(p.id)}', 1, event)">+</button>
         </div>
-        <div class="breeder-row">
-          ${logo ? `<img class="breeder-logo" src="${logo}" alt="${escapeHtml(p.breeder)}">` : ''}
-          <div class="meta">${escapeHtml(p.breeder)} • ${escapeHtml(p.type || '—')} • ${escapeHtml(p.generation || '—')}</div>
-        </div>
-        <div class="lineage">${escapeHtml(p.lineage || '—')}</div>
-        ${p.notes ? `<div class="meta" style="line-height:1.35;">${escapeHtml(p.notes)}</div>` : ''}
-        <div class="flags">${(p.flags || []).map(fl => `<span class="${flagClass(fl)}">${escapeHtml(fl)}</span>`).join('')}</div>
-        <div class="card-foot">
-          <span style="font-size:12.5px;font-weight:700;color:var(--cyan);">Seeds: ${Number(p.count) || 0}</span>
-          <button class="btn-sm" onclick="openModal('${escapeAttr(p.id)}')">Edit</button>
+        <div style="display:flex;gap:5px;">
+          <button class="btn-sm btn-learn" onclick="event.stopPropagation(); openLineage('${escapeAttr(p.id)}')">Tree</button>
+          <button class="btn-sm" onclick="event.stopPropagation(); quickSoak('${escapeAttr((p.vaultNum ? '#' + p.vaultNum + ' ' : '') + p.cultivar)}')">Soak</button>
+          <button class="btn-sm" onclick="event.stopPropagation(); openModal('${escapeAttr(p.id)}')">Edit</button>
         </div>
       </div>
-    `;
-  }).join('');
+    </div>
+  `).join('');
 }
 
 function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -849,19 +1157,19 @@ function savePack() {
   } else {
     packs.unshift(obj);
   }
-  saveState(); closeModal(); renderCatalog();
+  saveState(); closeModal(); renderCatalog(); notify(`Saved ${obj.cultivar}`);
 }
-function deletePack() { if (!editingId) return; packs = packs.filter(x => x.id !== editingId); saveState(); closeModal(); renderCatalog(); }
+function deletePack() { if (!editingId) return; packs = packs.filter(x => x.id !== editingId); saveState(); closeModal(); renderCatalog(); notify('Entry deleted'); }
 
 function addSoak() {
   const label = document.getElementById('soakLabel').value.trim();
   const count = Number(document.getElementById('soakCount').value) || 1;
-  if (!label) return;
+  if (!label) { notify('Enter a cultivar or # first'); return; }
   soaks.unshift({ id: Date.now(), label, count, start: Date.now() });
   document.getElementById('soakLabel').value = '';
-  saveState(); renderSoaks();
+  saveState(); renderSoaks(); notify(`Started soak: ${label}`);
 }
-function removeSoak(id) { soaks = soaks.filter(s => s.id !== id); saveState(); renderSoaks(); }
+function removeSoak(id) { soaks = soaks.filter(s => s.id !== id); saveState(); renderSoaks(); notify('Soak removed'); }
 function renderSoaks() {
   const el = document.getElementById('soakList');
   if (!soaks.length) { el.innerHTML = `<p style="color:var(--muted);font-size:13px;">No active soaks logged yet.</p>`; return; }
@@ -872,8 +1180,9 @@ function renderSoaks() {
 }
 
 function exportBackup() {
-  const blob = new Blob([JSON.stringify({ packs, soaks, breederLogos }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'vaultseed-hub-v4-backup.json'; a.click();
+  const blob = new Blob([JSON.stringify({ packs, soaks }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'seed-vault-hub-backup.json'; a.click();
+  notify('JSON backup exported');
 }
 function importBackup(e) {
   const file = e.target.files[0]; if (!file) return;
@@ -883,18 +1192,18 @@ function importBackup(e) {
       const d = JSON.parse(r.result);
       if (Array.isArray(d.packs)) packs = d.packs;
       if (Array.isArray(d.soaks)) soaks = d.soaks;
-      if (d.breederLogos && typeof d.breederLogos === 'object') breederLogos = d.breederLogos;
-      saveState(); renderCatalog(); renderSoaks(); renderBreederLogoGrid(); alert('Backup imported!');
-    } catch { alert('Invalid JSON backup.'); }
+      saveState(); renderCatalog(); renderSoaks(); notify('Backup imported');
+    } catch { notify('Invalid JSON file'); }
   };
   r.readAsText(file);
 }
 function resetDefaults() {
-  if (!confirm('Reset to default dataset?')) return;
-  packs = structuredClone(DEFAULT_PACKS); soaks = []; saveState(); renderCatalog(); renderSoaks();
+  if (!confirm('Reset Seed Vault Hub to default data?')) return;
+  packs = structuredClone(DEFAULT_PACKS); soaks = []; saveState(); renderCatalog(); renderSoaks(); notify('Reset to defaults');
 }
 
-applyHubLogo();
+document.getElementById('dailyTipText').textContent = VAULT_TIPS[tipIdx];
+applyIcon();
 updateStats();
 </script>
 </body>
