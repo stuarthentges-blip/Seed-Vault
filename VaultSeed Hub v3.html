@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultSeed Hub v3 — Desktop Genetics Vault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0a19;
+      --surface: #17122b;
+      --surface-2: #221b3d;
+      --border: #3a2f66;
+      --coral: #ff5c77;
+      --amber: #ffb020;
+      --lime: #7ce34a;
+      --cyan: #14d8d4;
+      --violet: #a855f7;
+      --indigo: #5b7cfa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      color: #f8f7ff;
+      background:
+        radial-gradient(circle at 10% 6%, rgba(168, 85, 247, 0.25), transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(20, 216, 212, 0.20), transparent 38%),
+        radial-gradient(circle at 50% 96%, rgba(255, 92, 119, 0.18), transparent 46%),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    .prism-line {
+      border-bottom: 2px solid transparent;
+      border-image: linear-gradient(90deg, var(--coral), var(--amber), var(--lime), var(--cyan), var(--indigo), var(--violet)) 1;
+    }
+
+    .prism-diamond {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      transform: rotate(45deg);
+      background: linear-gradient(135deg, var(--coral), var(--amber), var(--cyan), var(--violet));
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.8);
+      flex-shrink: 0;
+    }
+
+    .prism-text {
+      background: linear-gradient(90deg, #ff8da1, #ffd27a, #8af5f2, #d8b4fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .portal-tile {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .portal-tile:hover {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 0 18px 36px rgba(5, 3, 15, 0.65);
+    }
+
+    .pack-card {
+      background: linear-gradient(180deg, rgba(26, 20, 50, 0.96), rgba(19, 14, 38, 0.98));
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .pack-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(6, 3, 18, 0.5);
+    }
+    .pack-card[data-type="Fem"] { border-left-color: var(--coral); }
+    .pack-card[data-type="Auto Fem"] { border-left-color: var(--amber); }
+    .pack-card[data-type="Reg"] { border-left-color: var(--cyan); }
+
+    .view-enter {
+      animation: fadeSlide 0.2s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="overflow-x-hidden">
+  <!-- Toast Banner (never uses alert/confirm) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[80] hidden max-w-sm rounded-2xl border border-cyan-400/60 bg-[#1b1535]/95 px-4 py-3 text-sm font-medium text-white shadow-2xl backdrop-blur-md"></div>
+
+  <!-- Global Header -->
+  <header class="sticky top-0 z-30 prism-line bg-[#0d0a19]/90 px-4 py-3 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="brandHomeBtn" class="flex items-center gap-2.5 text-left" title="Return to Home Hub">
+          <span class="prism-diamond"></span>
+          <span class="text-lg font-black tracking-tight prism-text sm:text-xl">VaultSeed Hub v3</span>
+        </button>
+        <button
+          id="headerHomeBtn"
+          class="hidden rounded-xl border border-cyan-400/60 bg-cyan-400/15 px-3 py-1.5 text-xs font-bold text-cyan-100 hover:bg-cyan-400/25"
+        >
+          ← Back to Home
+        </button>
+      </div>
+
+      <div class="flex flex-1 items-center justify-end gap-2 sm:max-w-md">
+        <input
+          id="globalSearch"
+          type="search"
+          placeholder="Search cultivar, breeder, cross, COA..."
+          class="w-full rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3.5 py-2 text-sm text-white placeholder-[#9d95c4] outline-none focus:border-cyan-400"
+        />
+      </div>
+    </div>
+  </header>
+
+  <!-- Dynamic Workspace -->
+  <main id="appMain" class="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6"></main>
+
+  <!-- Pack Detail / Editor Modal -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div id="modalContent" class="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border-2 border-violet-400/80 bg-[#17122b] p-5 shadow-2xl sm:p-6"></div>
+  </div>
+
+  <script>
+    // LocalStorage persistence keys for VaultSeed Hub v3
+    const STORAGE_KEY = 'vaultseed_hub_v3_packs';
+    const SOAK_KEY = 'vaultseed_hub_v3_soaks';
+    const LOGO_KEY = 'vaultseed_hub_v3_logo';
+
+    // 99 preloaded entries: 82 base + 18 commercial lineage updates (incl. Seedsman fixes & Open/Herm bagseeds) + 3 HSC + 14 SG derived parents
+    const DEFAULT_PACKS = [
+      { id: 'sg-01', breeder: 'Supreme Green', cultivar: 'Trufflez #1 x KayDee1', lineage: 'Trufflez #1 x KayDee1', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Aficionado Seed Company', 'Freeborn Selections'], flags: ['Female x Male Verified'], notes: 'Female-first cross verified.' },
+      { id: 'sg-02', breeder: 'Supreme Green', cultivar: 'Tuff (clone) x Guicy G', lineage: 'Trufflez (clone) x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Aficionado Seed Company', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: 'Tuff is a Trufflez clone made by owner.' },
+      { id: 'sg-03', breeder: 'Supreme Green', cultivar: 'Color of Space #2 x KayDee1', lineage: 'Color of Space #2 x KayDee1', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['In House Genetics', 'Freeborn Selections'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-04', breeder: 'Supreme Green', cultivar: 'Color of Space x Frozen Punch Mix', lineage: 'Color of Space x Frozen Punch Mix (Platinum Punch x Platinum KM)', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['In House Genetics', 'Fire Farms'], flags: ['Female x Male Verified'], notes: 'Frozen Punch Mix attributed to Fire Farms.' },
+      { id: 'sg-05', breeder: 'Supreme Green', cultivar: 'Trufflez #1 x KayDee1 (Plant B)', lineage: 'Trufflez #1 x KayDee1', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Aficionado Seed Company', 'Freeborn Selections'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-06', breeder: 'Supreme Green', cultivar: 'Trufflez #4 x KayDee1', lineage: 'Trufflez #4 x KayDee1', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Aficionado Seed Company', 'Freeborn Selections'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-07', breeder: 'Supreme Green', cultivar: '(Gaslotti x Peanut Butter Souffle) x Frozen Punch Mix', lineage: '(Gaslotti x Peanut Butter Souffle) x Frozen Punch Mix (Platinum Punch x Platinum KM)', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Tree Stars', 'Phinest Cannabis x Cannarado Genetics', 'Fire Farms'], flags: ['Female x Male Verified'], notes: 'Gaslotti x PB Souffle attributed to Tree Stars; Frozen Punch Mix attributed to Fire Farms.' },
+      { id: 'sg-08', breeder: 'Supreme Green', cultivar: 'Trufflez #3 x KayDee1', lineage: 'Trufflez #3 x KayDee1', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Aficionado Seed Company', 'Freeborn Selections'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-09', breeder: 'Supreme Green', cultivar: 'Guicy G x Frozen Punch Mix', lineage: 'Guicy G x Frozen Punch Mix (Platinum Punch x Platinum KM)', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Exotic Genetix', 'Fire Farms'], flags: ['Female x Male Verified'], notes: 'Frozen Punch Mix attributed to Fire Farms.' },
+      { id: 'sg-10', breeder: 'Supreme Green', cultivar: 'Geist OG x KayDee1', lineage: 'Geist OG x KayDee1', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Geistgrow', 'Freeborn Selections'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-11', breeder: 'Supreme Green', cultivar: "Critical Kush (Barney's) x Guicy G", lineage: "Critical Kush (Barney's Farm) x Guicy G", type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ["Barney's Farm", 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-12', breeder: 'Supreme Green', cultivar: 'Limited Sunset Sherbert x Guicy G (Plant A)', lineage: 'Limited Sunset Sherbert x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Clone / Legacy', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-13', breeder: 'Supreme Green', cultivar: 'Limited Sour Diesel x Frozen Punch Mix', lineage: 'Limited Sour Diesel x Frozen Punch Mix (Platinum Punch x Platinum KM)', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Clone / Legacy', 'Fire Farms'], flags: ['Female x Male Verified'], notes: 'Frozen Punch Mix attributed to Fire Farms.' },
+      { id: 'sg-14', breeder: 'Supreme Green', cultivar: 'Purple Urkle x KayDee1 (Plant A)', lineage: 'Purple Urkle x KayDee1', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Clone / Legacy', 'Freeborn Selections'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-15', breeder: 'Supreme Green', cultivar: 'Blue Dream (clone) x Guicy G', lineage: 'Blue Dream (clone) x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Clone / Legacy', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-16', breeder: 'Supreme Green', cultivar: 'Blueberry Muffin x Guicy G', lineage: 'Blueberry Muffin x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Humboldt Seed Company', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-17', breeder: 'Supreme Green', cultivar: 'Red Hot Cookies #4 x Guicy G', lineage: 'Red Hot Cookies #4 x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Sweet Seeds', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-18', breeder: 'Supreme Green', cultivar: 'Red Hot Cookies #1 x Guicy G', lineage: 'Red Hot Cookies #1 x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Sweet Seeds', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-19', breeder: 'Supreme Green', cultivar: 'Red Hot Cookies #2 x Guicy G', lineage: 'Red Hot Cookies #2 x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Sweet Seeds', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-20', breeder: 'Supreme Green', cultivar: 'Red Hot Cookies #3 x Guicy G', lineage: 'Red Hot Cookies #3 x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Sweet Seeds', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-21', breeder: 'Supreme Green', cultivar: 'Red Hot Cookies #4 x KayDee1', lineage: 'Red Hot Cookies #4 x KayDee1', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Sweet Seeds', 'Freeborn Selections'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-22', breeder: 'Supreme Green', cultivar: 'Red Mandarin #1 x Guicy G', lineage: 'Red Mandarin #1 x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Sweet Seeds', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-23', breeder: 'Supreme Green', cultivar: 'Red Mandarin #2 x Guicy G (Plant A)', lineage: 'Red Mandarin #2 x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Sweet Seeds', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-24', breeder: 'Supreme Green', cultivar: 'Red Mandarin #2 x Guicy G (Plant B)', lineage: 'Red Mandarin #2 x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Sweet Seeds', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-25', breeder: 'Supreme Green', cultivar: 'Red Mandarin #3 x Guicy G', lineage: 'Red Mandarin #3 x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Sweet Seeds', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-26', breeder: 'Supreme Green', cultivar: 'Red Mandarin #4 x Guicy G', lineage: 'Red Mandarin #4 x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Sweet Seeds', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-27', breeder: 'Supreme Green', cultivar: 'Alaskan Purple x Guicy G', lineage: 'Alaskan Purple x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Seedsman', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-28', breeder: 'Supreme Green', cultivar: 'Guicy G x Guicy G F2', lineage: 'Guicy G x Guicy G', type: 'Reg', generation: 'F2', count: 0, storage: 'Vault', parentBreeders: ['Exotic Genetix'], flags: ['Female x Male Verified'], notes: 'Filial intercross (F2).' },
+      { id: 'sg-29', breeder: 'Supreme Green', cultivar: 'Sunset Sherbert x Guicy G', lineage: 'Sunset Sherbert x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Clone / Legacy', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-30', breeder: 'Supreme Green', cultivar: 'Purple Urkle x Guicy G', lineage: 'Purple Urkle x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Clone / Legacy', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-31', breeder: 'Supreme Green', cultivar: 'Blueberry Cupcake x KayDee1', lineage: 'Blueberry Cupcake x KayDee1', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Humboldt Seed Company', 'Freeborn Selections'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-32', breeder: 'Supreme Green', cultivar: 'Blueberry Muffin x Guicy G (Vaulted)', lineage: 'Blueberry Muffin x Guicy G (+ 20 Blue Dream x Guicy G included)', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Humboldt Seed Company', 'Exotic Genetix', 'Clone / Legacy'], flags: ['Vaulted', 'Female x Male Verified'], notes: 'Includes 20 Blue Dream x Guicy G seeds (starred).' },
+      { id: 'sg-33', breeder: 'Supreme Green', cultivar: 'Jelly Rancher x Guicy G', lineage: 'Jelly Rancher x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Humboldt Seed Company', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-34', breeder: 'Supreme Green', cultivar: 'Blue Dream x Guicy G', lineage: 'Blue Dream x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Clone / Legacy', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-35', breeder: 'Supreme Green', cultivar: 'Limited Sunset Sherbert x Guicy G (Plant B)', lineage: 'Limited Sunset Sherbert x Guicy G', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Clone / Legacy', 'Exotic Genetix'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-36', breeder: 'Supreme Green', cultivar: 'Kritical Kush x KayDee1', lineage: 'Kritical Kush x KayDee1', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Unknown', 'Freeborn Selections'], flags: ['Female x Male Verified'], notes: "Separate cut from Barney's Critical Kush." },
+      { id: 'sg-37', breeder: 'Supreme Green', cultivar: 'Guicy G x KayDee1 [m FPM?]', lineage: 'Guicy G x KayDee1 (possible Frozen Punch Mix male)', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Exotic Genetix', 'Freeborn Selections', 'Fire Farms'], flags: ['Female x Male Verified'], notes: 'Uncertain male: may be Fire Farms Frozen Punch Mix instead.' },
+      { id: 'sg-38', breeder: 'Supreme Green', cultivar: 'Stay Puft x Frozen Punch Mix', lineage: 'Stay Puft x Frozen Punch Mix (Platinum Punch x Platinum KM)', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Compound Genetics', 'Fire Farms'], flags: ['Female x Male Verified'], notes: 'Frozen Punch Mix attributed to Fire Farms.' },
+      { id: 'sg-39', breeder: 'Supreme Green', cultivar: 'Trufflez #2 x KayDee1', lineage: 'Trufflez #2 x KayDee1', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Aficionado Seed Company', 'Freeborn Selections'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-40', breeder: 'Supreme Green', cultivar: 'Jelly Rancher x KayDee1', lineage: 'Jelly Rancher x KayDee1', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Humboldt Seed Company', 'Freeborn Selections'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-41', breeder: 'Supreme Green', cultivar: 'Purple Urkle x KayDee1 (Plant B)', lineage: 'Purple Urkle x KayDee1', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Clone / Legacy', 'Freeborn Selections'], flags: ['Female x Male Verified'], notes: '' },
+      { id: 'sg-42', breeder: 'Supreme Green', cultivar: 'Tm Chad x KayDee1 [m FPM?]', lineage: 'Trademark Chad x KayDee1 (possible Frozen Punch Mix male)', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Riot Seeds', 'Freeborn Selections', 'Fire Farms'], flags: ['Female x Male Verified'], notes: 'Uncertain male: may be Fire Farms Frozen Punch Mix instead.' },
+      { id: 'sg-43', breeder: 'Supreme Green', cultivar: 'White Haze x KayDee1 [m FPM?]', lineage: 'White Haze x KayDee1 (possible Frozen Punch Mix male)', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['GrOzarks', 'Freeborn Selections', 'Fire Farms'], flags: ['Female x Male Verified'], notes: 'Uncertain male: may be Fire Farms Frozen Punch Mix instead.' },
+      { id: 'c1-01', breeder: 'Ethos Genetics', cultivar: 'Wránk R2', lineage: '(Strawberry OG Cookies x End Game 3) x (Strawberry OG Cookies x End Game 3)', type: 'Fem', generation: 'R2', count: 5, storage: 'Vault', parentBreeders: ['Ethos Genetics'], flags: [], notes: 'From 9398.jpg.' },
+      { id: 'c1-02', breeder: 'LIT Farms', cultivar: 'Ozzy Osbourne', lineage: 'OZ Kush x LIT OG', type: 'Fem', generation: 'F1', count: 6, storage: 'Vault', parentBreeders: ['LIT Farms'], flags: [], notes: 'From 9399.jpg.' },
+      { id: 'c1-03', breeder: 'Seedsman', cultivar: 'Bruce Banger', lineage: 'OG Kush x Strawberry Diesel', type: 'Fem', generation: 'Unknown', count: 3, storage: 'Vault', parentBreeders: ['Seedsman'], flags: [], notes: 'From 9400.jpg; commercial lineage added.' },
+      { id: 'c1-04', breeder: 'Seedsman', cultivar: 'The White OG', lineage: 'The White x Rolex OG', type: 'Fem', generation: 'Unknown', count: 3, storage: 'Vault', parentBreeders: ['Seedsman'], flags: [], notes: 'From 9401.jpg; commercial lineage added.' },
+      { id: 'c1-05', breeder: 'Seedsman', cultivar: 'Gelat.OG', lineage: 'Gelato x OG Kush', type: 'Fem', generation: 'Unknown', count: 3, storage: 'Vault', parentBreeders: ['Seedsman'], flags: [], notes: 'From 9402.jpg; commercial lineage added.' },
+      { id: 'c1-06', breeder: 'GrOzarks', cultivar: 'White Haze', lineage: 'White Hindu x Haze', type: 'Reg', generation: 'F1', count: 12, storage: 'Vault', parentBreeders: ['GrOzarks'], flags: [], notes: 'From 9403.jpg.' },
+      { id: 'c1-07', breeder: 'Humboldt Seed Organization', cultivar: 'Geistgrow O.G.', lineage: 'OG Kush line', type: 'Reg', generation: 'Unknown', count: 0, storage: 'Vault', parentBreeders: ['Humboldt Seed Organization'], flags: [], notes: 'From 9404.jpg.' },
+      { id: 'c1-08', breeder: 'Riot Seeds', cultivar: 'Trademark Chad', lineage: 'Durban Poison x Blue Bonnet', type: 'Reg', generation: 'Unknown', count: 0, storage: 'Vault', parentBreeders: ['Riot Seeds'], flags: [], notes: 'From 9405.jpg; commercial lineage added.' },
+      { id: 'c1-09', breeder: "Barney's Farm", cultivar: 'Dos Si Dos 33', lineage: 'Dos Si Dos x Gelato #33', type: 'Fem', generation: 'F1', count: 1, storage: 'Vault', parentBreeders: ["Barney's Farm"], flags: ['Opened / Low Stock'], notes: 'From 9406.jpg.' },
+      { id: 'c1-10', breeder: 'Seedsman', cultivar: 'Doctor Seedsman CBD 30:1', lineage: 'Eletta Campana Selezionata x Speed Bud Auto', type: 'Fem', generation: 'Unknown', count: 5, storage: 'Vault', parentBreeders: ['Seedsman'], flags: [], notes: 'From 9407.jpg; photoperiod Fem release carrying CBD hemp-selection base.' },
+      { id: 'b2-01', breeder: 'Phoenix Cannabis Seeds', cultivar: 'Good Shit', lineage: 'Unknown', type: 'Fem', generation: 'Unknown', count: 3, storage: 'Vault', parentBreeders: ['Phoenix Cannabis Seeds'], flags: [], notes: 'From 9408.jpg (torn outer pack).' },
+      { id: 'b2-02', breeder: 'Seedsman', cultivar: 'Badazz OG Cheese', lineage: 'Badazz OG x UK Cheese', type: 'Fem', generation: 'Unknown', count: 3, storage: 'Vault', parentBreeders: ['Seedsman'], flags: [], notes: 'From 9409.jpg; commercial lineage added.' },
+      { id: 'b2-03', breeder: 'Seedsman', cultivar: 'Peyote Gorilla', lineage: 'Gorilla Glue #4 x Peyote Purple', type: 'Fem', generation: 'Unknown', count: 3, storage: 'Vault', parentBreeders: ['Seedsman'], flags: [], notes: 'From 9410.jpg; commercial lineage added.' },
+      { id: 'b2-04', breeder: 'Seedsman', cultivar: 'Alaskan Purple', lineage: 'Purple Alaskan x Kush x Brazilian Sativa', type: 'Fem', generation: 'Unknown', count: 3, storage: 'Vault', parentBreeders: ['Seedsman'], flags: [], notes: 'From 9411.jpg; also tied to Supreme Green sg-27.' },
+      { id: 'b2-05', breeder: 'Seedsman', cultivar: 'Wedding Cake (L.E.)', lineage: 'Limited Edition (unverified)', type: 'Fem', generation: 'L.E.', count: 1, storage: 'Vault', parentBreeders: ['Seedsman'], flags: ['Opened / Low Stock'], notes: 'From 9412.jpg; Seedsman L.E. pack, labeled FEM 3, 1 seed visible in bag.' },
+      { id: 'b2-06', breeder: 'Seedsman', cultivar: 'Limited Sunset', lineage: 'Sunset (Limited)', type: 'Fem', generation: 'Limited', count: 1, storage: 'Vault', parentBreeders: ['Seedsman'], flags: ['Opened / Low Stock'], notes: 'From 9413.jpg; labeled S LTD. SUNSET FEM 3, 1 seed visible in bag.' },
+      { id: 'b2-07', breeder: 'Fire Farms', cultivar: 'Frodeaux', lineage: 'Bordeaux x Froyo', type: 'Reg', generation: 'F1', count: 3, storage: 'Vault', parentBreeders: ['Fire Farms'], flags: [], notes: 'From 9417.jpg.' },
+      { id: 'b2-08', breeder: 'Fire Farms', cultivar: 'Frozen Punch Mix', lineage: 'Platinum Punch x Platinum KM', type: 'Reg', generation: 'Mix', count: 3, storage: 'Vault', parentBreeders: ['Fire Farms'], flags: [], notes: 'From 9418.jpg; resolves F.P.M. reference in Supreme Green crosses.' },
+      { id: 'b2-09', breeder: 'Tree Stars', cultivar: 'Gaslotti x PB Souffle', lineage: 'Gaslotti x Peanut Butter Souffle', type: 'Fem', generation: 'F1', count: 2, storage: 'Vault', parentBreeders: ['Tree Stars', 'Phinest Cannabis x Cannarado Genetics'], flags: ['Freebie'], notes: 'From 9419.jpg (Premium Freebies pod, spelled PB Soufffle on label); breeder confirmed as Tree Stars.' },
+      { id: 'b2-10', breeder: 'Fire Farms', cultivar: 'Divine Fro', lineage: 'Divinity Remix x Froyo', type: 'Reg', generation: 'F1', count: 3, storage: 'Vault', parentBreeders: ['Fire Farms'], flags: [], notes: 'From 9422.jpg.' },
+      { id: 'b3-01', breeder: 'Seedsman', cultivar: 'Strawberry Cheesecake Auto', lineage: 'Strawberry Banana Auto x Cheese Auto', type: 'Auto Fem', generation: 'Unknown', count: 3, storage: 'Vault', parentBreeders: ['Seedsman'], flags: [], notes: 'From 9424.jpg; commercial lineage added.' },
+      { id: 'b3-02', breeder: 'Expert Seeds', cultivar: 'Expert Gorilla', lineage: '(Chem Sis x Sour Dubb) x Chocolate Diesel', type: 'Auto Fem', generation: 'Unknown', count: 5, storage: 'Vault', parentBreeders: ['Expert Seeds'], flags: ['Freebie'], notes: 'From 9425.jpg; 3+2 free promo pack; GG4 line reference.' },
+      { id: 'b3-03', breeder: 'Seedsman', cultivar: 'Limited Sour Diesel', lineage: 'Sour Diesel (Limited)', type: 'Fem', generation: 'Limited', count: 3, storage: 'Vault', parentBreeders: ['Seedsman'], flags: [], notes: 'From 9426.jpg.' },
+      { id: 'b3-04', breeder: 'Seedsman', cultivar: 'Critical', lineage: 'Unknown (unverified)', type: 'Fem', generation: 'Unknown', count: 0, storage: 'Vault', parentBreeders: ['Seedsman'], flags: ['Opened / Low Stock'], notes: 'From 9426.jpg; Seedsman pack, count unprinted.' },
+      { id: 'b3-05', breeder: 'Seedsman', cultivar: 'Gelat.OG (Baggie)', lineage: 'Gelato x OG Kush', type: 'Fem', generation: 'Unknown', count: 3, storage: 'Vault', parentBreeders: ['Seedsman'], flags: [], notes: 'From 9426.jpg baggie; commercial lineage added.' },
+      { id: 'b3-06', breeder: 'Seedsman', cultivar: 'Blueberry', lineage: 'Afghani x Purple Thai', type: 'Fem', generation: 'Unknown', count: 3, storage: 'Vault', parentBreeders: ['Seedsman'], flags: [], notes: 'From 9426.jpg baggie; DJ Short Blueberry line reference.' },
+      { id: 'b3-07', breeder: 'Seedsman', cultivar: 'White Widow (Pack A)', lineage: 'Brazilian Sativa x South Indian Indica', type: 'Fem', generation: 'Unknown', count: 3, storage: 'Vault', parentBreeders: ['Seedsman'], flags: [], notes: 'From 9426.jpg baggie (Pack A); commercial lineage added.' },
+      { id: 'b3-08', breeder: 'Seedsman', cultivar: 'Bubba Kush', lineage: 'Afghan Kush Landrace x OG Kush', type: 'Fem', generation: 'Unknown', count: 3, storage: 'Vault', parentBreeders: ['Seedsman'], flags: [], notes: 'From 9426.jpg baggie; commercial lineage added.' },
+      { id: 'b3-09', breeder: 'Seedsman', cultivar: 'White Widow (Pack B)', lineage: 'Brazilian Sativa x South Indian Indica', type: 'Fem', generation: 'Unknown', count: 3, storage: 'Vault', parentBreeders: ['Seedsman'], flags: [], notes: 'From 9426.jpg baggie (Pack B); separate baggie.' },
+      { id: 'b3-10', breeder: 'Seedsman', cultivar: 'Critical Kush', lineage: "Unknown (unverified; separate from Barney's Critical Kush)", type: 'Fem', generation: 'Unknown', count: 0, storage: 'Vault', parentBreeders: ['Seedsman'], flags: ['Opened / Low Stock'], notes: "From 9427.jpg; Seedsman pack, separate from Barney's Critical Kush and Kritical Kush." },
+      { id: 'b3-11', breeder: 'Garden of Green', cultivar: 'Candy Land (Pack A)', lineage: 'Bay Platinum Cookies x Granddaddy Purple', type: 'Fem', generation: 'Unknown', count: 1, storage: 'Vault', parentBreeders: ['Garden of Green'], flags: ['Opened / Low Stock'], notes: 'From 9416.jpg (Pack A); 1 seed visible.' },
+      { id: 'b3-12', breeder: 'Garden of Green', cultivar: 'Candy Land (Pack B)', lineage: 'Bay Platinum Cookies x Granddaddy Purple', type: 'Fem', generation: 'Unknown', count: 1, storage: 'Vault', parentBreeders: ['Garden of Green'], flags: ['Opened / Low Stock'], notes: 'From 9415.jpg (Pack B); 1 seed visible, separate baggie.' },
+      { id: 'b3-13', breeder: 'Pyramid Seeds', cultivar: 'Purple Urkle', lineage: 'Mendocino Purps selection', type: 'Reg', generation: 'Unknown', count: 1, storage: 'Vault', parentBreeders: ['Pyramid Seeds'], flags: ['Opened / Low Stock'], notes: 'From 9414.jpg; 1 seed visible.' },
+      {
+        id: 'b4-01',
+        breeder: 'The Standard (Bagseed)',
+        cultivar: 'Blueberry Bubblegum',
+        lineage: 'Unknown (Maternal / Jar Reference Only)',
+        type: 'Reg',
+        generation: 'Bagseed',
+        count: 1,
+        storage: 'Vault',
+        parentBreeders: ['Unknown'],
+        flags: ['Opened / Low Stock', 'Bagseed', 'COA Logged'],
+        notes: 'Maternal-reference-only jar bagseed. From 9434.jpg & 9470.jpg jar (7.0g, Best if used by 11/05/2026, 70 servings, M00002513119). D9-THC: 1.65mg/serv, THCa: 51.8mg/serv. Vapor temp: 392F (200C).',
+        coa: {
+          batch: 'M00002513119',
+          meta: '7.0g Jar • 70 servings • Best by 11/05/2026 • Vapor 392°F',
+          totalThc: null,
+          thca: '51.8 mg/serv',
+          cbga: null,
+          totalTerps: '34.7+ mg/g',
+          terpenes: [
+            { name: 'β-Caryophyllene', value: '11.5 mg/g', pct: 100, color: '#5b7cfa' },
+            { name: 'Limonene', value: '9.1 mg/g', pct: 79, color: '#a855f7' },
+            { name: 'Linalool', value: '3.1 mg/g', pct: 27, color: '#ff5c77' },
+            { name: 'α-Terpineol', value: '2.7 mg/g', pct: 23, color: '#14d8d4' },
+            { name: 'α-Humulene', value: '2.4 mg/g', pct: 21, color: '#ffb020' },
+            { name: 'Fenchol', value: '2.2 mg/g', pct: 19, color: '#7ce34a' },
+            { name: 'α-Pinene', value: '2.1 mg/g', pct: 18, color: '#38bdf8' },
+            { name: 'β-Myrcene', value: '1.6 mg/g', pct: 14, color: '#fb7185' }
+          ]
+        }
+      },
+      {
+        id: 'b5-01',
+        breeder: 'Codes MO (Bagseed)',
+        cultivar: 'Member Berry',
+        lineage: 'Mandarin Sunset x Skunk Berry (Maternal Reference Only)',
+        type: 'Reg',
+        generation: 'Bagseed',
+        count: 1,
+        storage: 'Vault',
+        parentBreeders: ['Ethos Genetics'],
+        flags: ['Opened / Low Stock', 'Bagseed', 'COA Logged', 'Open/Herm Pollination'],
+        notes: 'Maternal-reference-only provenance; probable open/herm pollination in flower jar (pollen donor unknown). Lucid Green COA: 25.05% THCa, 1.758% CBGa, 0.5187% D9-THC.',
+        coa: {
+          batch: 'Lucid Green COA',
+          meta: '0.5187% Δ9-THC • 1.758% CBGa • Maternal Reference Only',
+          totalThc: '22.49% est',
+          thca: '25.05%',
+          cbga: '1.758%',
+          totalTerps: 'Logged',
+          terpenes: [
+            { name: 'β-Caryophyllene', value: 'Dominant', pct: 85, color: '#5b7cfa' },
+            { name: 'β-Myrcene', value: 'Secondary', pct: 62, color: '#ff5c77' },
+            { name: 'α-Humulene', value: 'Tertiary', pct: 45, color: '#ffb020' }
+          ]
+        }
+      },
+      {
+        id: 'b5-02',
+        breeder: 'Codes MO (Bagseed)',
+        cultivar: 'Zowah',
+        lineage: 'Original Z x Karma Sour Diesel (Maternal Reference Only)',
+        type: 'Reg',
+        generation: 'Bagseed',
+        count: 1,
+        storage: 'Vault',
+        parentBreeders: ['Unknown', 'Karma Genetics'],
+        flags: ['Opened / Low Stock', 'Bagseed', 'COA Logged', 'Open/Herm Pollination'],
+        notes: 'Maternal-reference-only provenance; probable open/herm pollination in flower jar (pollen donor unknown). ContiCorp Labs (2025-09-12), Batch 1A40C0300002DB6000107060: 22.884% Total THC (25.63% THCa).',
+        coa: {
+          batch: '1A40C0300002DB6000107060',
+          meta: 'ContiCorp Labs • 2025-09-12 • Maternal Reference Only',
+          totalThc: '22.884%',
+          thca: '25.63%',
+          cbga: null,
+          totalTerps: 'Logged',
+          terpenes: [
+            { name: 'β-Caryophyllene', value: 'Dominant', pct: 90, color: '#5b7cfa' },
+            { name: 'Limonene', value: 'High', pct: 72, color: '#a855f7' },
+            { name: 'Linalool', value: 'Mid', pct: 48, color: '#ff5c77' },
+            { name: 'Nerolidol', value: 'Mid', pct: 40, color: '#14d8d4' },
+            { name: 'α-Humulene', value: 'Low', pct: 32, color: '#ffb020' }
+          ]
+        }
+      },
+      {
+        id: 'b5-03',
+        breeder: 'Codes MO (Bagseed)',
+        cultivar: 'Triangle Mints',
+        lineage: 'Triangle Kush x Animal Mints (Maternal Reference Only)',
+        type: 'Reg',
+        generation: 'Bagseed',
+        count: 1,
+        storage: 'Vault',
+        parentBreeders: ['Seed Junky Genetics'],
+        flags: ['Opened / Low Stock', 'Bagseed', 'COA Logged', 'Open/Herm Pollination'],
+        notes: 'Maternal-reference-only provenance; probable open/herm pollination in flower jar (pollen donor unknown). Lucid Green COA: 25.87% Total THC; 9453.jpg bag Batch 1A40C0300001AF9000090400.',
+        coa: {
+          batch: '1A40C0300001AF9000090400',
+          meta: '7.0g • 28 servings • Best by 12/04/2026 • Maternal Reference Only',
+          totalThc: '25.87%',
+          thca: '29.5%',
+          cbga: '1.88%',
+          totalTerps: 'Earthy Pine / Fuel',
+          terpenes: [
+            { name: 'β-Caryophyllene', value: 'Dominant', pct: 92, color: '#5b7cfa' },
+            { name: 'Limonene', value: 'High', pct: 74, color: '#a855f7' },
+            { name: 'β-Myrcene', value: 'Mid', pct: 52, color: '#ff5c77' }
+          ]
+        }
+      },
+      {
+        id: 'c1-11',
+        breeder: 'LIT Farms',
+        cultivar: 'Bubble Bath F2',
+        lineage: 'Bubble Bath (Loudbird Cut) x Bubble Bath (Emerald Cut)',
+        type: 'Fem',
+        generation: 'F2',
+        count: 12,
+        storage: 'Vault',
+        parentBreeders: ['LIT Farms'],
+        flags: ['Lost in Translation'],
+        notes: 'From 9397.jpg (LOSTINTRANSLATION.STORE / LITFARMS.COM; labeled 12 Feminized bird seeds).'
+      },
+      {
+        id: 'b5-04',
+        breeder: 'Codes MO (Bagseed)',
+        cultivar: 'Fortune Cookie',
+        lineage: 'Hybrid / Fortune Cookie (Maternal Reference Only)',
+        type: 'Reg',
+        generation: 'Bagseed',
+        count: 0,
+        storage: 'Vault',
+        parentBreeders: ['Unknown'],
+        flags: ['Bagseed', 'COA Logged', 'Open/Herm Pollination'],
+        notes: 'Maternal-reference-only provenance; probable open/herm pollination in flower jar (pollen donor unknown). Lucid Green COA Batch 1a40c0300002db6000104160: 21.73% Total THC.',
+        coa: {
+          batch: '1a40c0300002db6000104160',
+          meta: '7g / 28 servings @ 0.25g • Maternal Reference Only',
+          totalThc: '21.73%',
+          thca: '24.29%',
+          cbga: '1.394%',
+          totalTerps: '2.045%',
+          terpenes: [
+            { name: 'β-Caryophyllene', value: '0.7136%', pct: 100, color: '#5b7cfa' },
+            { name: 'δ-Limonene', value: '0.4709%', pct: 66, color: '#a855f7' },
+            { name: 'Linalool', value: '0.1875%', pct: 26, color: '#ff5c77' },
+            { name: 'β-Myrcene', value: '0.1739%', pct: 24, color: '#fb7185' },
+            { name: 'Nerolidol 2', value: '0.1424%', pct: 20, color: '#14d8d4' },
+            { name: 'α-Humulene', value: '0.1168%', pct: 16, color: '#ffb020' },
+            { name: 'β-Pinene', value: '0.0997%', pct: 14, color: '#7ce34a' },
+            { name: 'α-Pinene', value: '0.0799%', pct: 11, color: '#38bdf8' },
+            { name: 'α-Bisabolol', value: '0.0607%', pct: 9, color: '#c084fc' }
+          ]
+        }
+      },
+      // Humboldt Seed Company additions (3)
+      { id: 'hsc-01', breeder: 'Humboldt Seed Company', cultivar: 'Jelly Rancher', lineage: 'Hella Jelly x Notorious T.H.C.', type: 'Fem', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Humboldt Seed Company'], flags: ['Derived from SG Crosses', 'Verify Count'], notes: 'Referenced as parent in Supreme Green sg-33 and sg-40.' },
+      { id: 'hsc-02', breeder: 'Humboldt Seed Company', cultivar: 'Blueberry Muffin', lineage: 'Purple Panty Dropper x Razzleberry', type: 'Fem', generation: 'IBL', count: 0, storage: 'Vault', parentBreeders: ['Humboldt Seed Company'], flags: ['Derived from SG Crosses', 'Verify Count'], notes: 'Referenced as parent in Supreme Green sg-16 and sg-32.' },
+      { id: 'hsc-03', breeder: 'Humboldt Seed Company', cultivar: 'Blueberry Cupcake', lineage: 'Blueberry Muffin x Wedding Cake', type: 'Fem', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: ['Humboldt Seed Company'], flags: ['Derived from SG Crosses', 'Verify Count'], notes: 'Referenced as parent in Supreme Green sg-31.' },
+      // Supreme Green derived parent/donor entries (14)
+      { id: 'sg-ref-01', breeder: 'Aficionado Seed Company', cultivar: 'Trufflez (#1–#4 & Tuff Clone)', lineage: 'Trufflez line (clone/selections)', type: 'Reg', generation: 'Selection', count: 0, storage: 'Vault', parentBreeders: ['Aficionado Seed Company'], flags: ['Derived from SG Crosses', 'Verify Count'], notes: 'Derived from Supreme Green crosses sg-01, sg-02, sg-05, sg-06, sg-08, sg-39.' },
+      { id: 'sg-ref-02', breeder: 'Freeborn Selections', cultivar: 'KayDee1', lineage: 'Freeborn Selections donor line', type: 'Reg', generation: 'P', count: 0, storage: 'Vault', parentBreeders: ['Freeborn Selections'], flags: ['Derived from SG Crosses', 'Verify Count'], notes: 'Derived pollen donor across Supreme Green crosses.' },
+      { id: 'sg-ref-03', breeder: 'In House Genetics', cultivar: 'Color of Space', lineage: 'In House Genetics line', type: 'Reg', generation: 'P', count: 0, storage: 'Vault', parentBreeders: ['In House Genetics'], flags: ['Derived from SG Crosses', 'Verify Count'], notes: 'Derived from Supreme Green sg-03 and sg-04.' },
+      { id: 'sg-ref-04', breeder: 'Exotic Genetix', cultivar: 'Guicy G', lineage: 'Exotic Genetix donor line', type: 'Reg', generation: 'P', count: 0, storage: 'Vault', parentBreeders: ['Exotic Genetix'], flags: ['Derived from SG Crosses', 'Verify Count'], notes: 'Derived from Supreme Green Guicy G crosses and sg-28 F2.' },
+      { id: 'sg-ref-05', breeder: 'Geistgrow', cultivar: 'Geist OG', lineage: 'OG Kush line', type: 'Reg', generation: 'P', count: 0, storage: 'Vault', parentBreeders: ['Geistgrow'], flags: ['Derived from SG Crosses', 'Verify Count'], notes: 'Derived from Supreme Green sg-10 (distinct from c1-07 Geistgrow O.G.).' },
+      { id: 'sg-ref-06', breeder: "Barney's Farm", cultivar: "Critical Kush (Barney's)", lineage: 'Critical Kush', type: 'Reg', generation: 'P', count: 0, storage: 'Vault', parentBreeders: ["Barney's Farm"], flags: ['Derived from SG Crosses', 'Verify Count'], notes: 'Derived from Supreme Green sg-11.' },
+      { id: 'sg-ref-07', breeder: 'Clone / Legacy', cultivar: 'Limited Sunset Sherbert', lineage: 'Sunset Sherbert (Limited)', type: 'Reg', generation: 'Clone', count: 0, storage: 'Vault', parentBreeders: ['Clone / Legacy'], flags: ['Derived from SG Crosses', 'Verify Count'], notes: 'Derived from Supreme Green sg-12 and sg-35.' },
+      { id: 'sg-ref-08', breeder: 'Clone / Legacy', cultivar: 'Purple Urkle (Clone)', lineage: 'Purple Urkle', type: 'Reg', generation: 'Clone', count: 0, storage: 'Vault', parentBreeders: ['Clone / Legacy'], flags: ['Derived from SG Crosses', 'Verify Count'], notes: 'Derived from Supreme Green sg-14, sg-30, and sg-41.' },
+      { id: 'sg-ref-09', breeder: 'Clone / Legacy', cultivar: 'Blue Dream (clone)', lineage: 'Blue Dream', type: 'Reg', generation: 'Clone', count: 0, storage: 'Vault', parentBreeders: ['Clone / Legacy'], flags: ['Derived from SG Crosses', 'Verify Count'], notes: 'Derived from Supreme Green sg-15 and sg-34.' },
+      { id: 'sg-ref-10', breeder: 'Sweet Seeds', cultivar: 'Red Hot Cookies', lineage: 'Sweet Seeds line (#1–#4)', type: 'Reg', generation: 'P', count: 0, storage: 'Vault', parentBreeders: ['Sweet Seeds'], flags: ['Derived from SG Crosses', 'Verify Count'], notes: 'Derived from Supreme Green sg-17 through sg-21.' },
+      { id: 'sg-ref-11', breeder: 'Sweet Seeds', cultivar: 'Red Mandarin', lineage: 'Sweet Seeds line (#1–#4)', type: 'Reg', generation: 'P', count: 0, storage: 'Vault', parentBreeders: ['Sweet Seeds'], flags: ['Derived from SG Crosses', 'Verify Count'], notes: 'Derived from Supreme Green sg-22 through sg-26.' },
+      { id: 'sg-ref-12', breeder: 'Clone / Legacy', cultivar: 'Sunset Sherbert', lineage: 'Sunset Sherbert', type: 'Reg', generation: 'Clone', count: 0, storage: 'Vault', parentBreeders: ['Clone / Legacy'], flags: ['Derived from SG Crosses', 'Verify Count'], notes: 'Derived from Supreme Green sg-29.' },
+      { id: 'sg-ref-13', breeder: 'Unknown', cultivar: 'Kritical Kush', lineage: 'Kritical Kush', type: 'Reg', generation: 'P', count: 0, storage: 'Vault', parentBreeders: ['Unknown'], flags: ['Derived from SG Crosses', 'Verify Count'], notes: "Derived from Supreme Green sg-36 (separate from Barney's Critical Kush)." },
+      { id: 'sg-ref-14', breeder: 'Compound Genetics', cultivar: 'Stay Puft', lineage: 'Compound Genetics line', type: 'Reg', generation: 'P', count: 0, storage: 'Vault', parentBreeders: ['Compound Genetics'], flags: ['Derived from SG Crosses', 'Verify Count'], notes: 'Derived from Supreme Green sg-38.' }
+    ];
+
+    const POPULAR_PARENTS = [
+      'KayDee1', 'Guicy G', 'Frozen Punch Mix', 'Fire Farms', 'Tree Stars',
+      'OG Kush', 'Gelato', 'Blueberry', 'Purple Urkle', 'Sour Diesel', 'Gorilla Glue', 'Humboldt Seed Company'
+    ];
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function loadPacks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) { console.error('Packs load error:', e); }
+      const seeded = structuredClone(DEFAULT_PACKS);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+      return seeded;
+    }
+
+    function loadSoaks() {
+      try {
+        const raw = localStorage.getItem(SOAK_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) { console.error('Soaks load error:', e); }
+      return [];
+    }
+
+    function loadLogo() {
+      try { return localStorage.getItem(LOGO_KEY) || ''; } catch (e) { return ''; }
+    }
+
+    let packs = loadPacks();
+    let soaks = loadSoaks();
+    let sgLogoDataUrl = loadLogo();
+    let resetArmed = false;
+
+    const state = {
+      view: 'home',
+      selectedBreeder: null,
+      lineageQuery: '',
+      searchQuery: '',
+      typeFilter: 'All',
+      flagFilter: 'All',
+      sortBy: 'id'
+    };
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(packs));
+        localStorage.setItem(SOAK_KEY, JSON.stringify(soaks));
+        if (sgLogoDataUrl) localStorage.setItem(LOGO_KEY, sgLogoDataUrl);
+        else localStorage.removeItem(LOGO_KEY);
+      } catch (e) {
+        showToast('Storage quota reached — export JSON to back up.');
+      }
+    }
+
+    function hasCoa(pack) {
+      return (pack.flags || []).includes('COA Logged') || (pack.flags || []).includes('Bagseed') || !!pack.coa;
+    }
+
+    function typeBadgeClasses(type) {
+      if ((type || '').includes('Auto')) return 'border-amber-400/60 bg-amber-400/15 text-amber-200';
+      if ((type || '').includes('Fem')) return 'border-rose-400/60 bg-rose-400/15 text-rose-200';
+      return 'border-cyan-400/60 bg-cyan-400/15 text-cyan-200';
+    }
+
+    function flagBadgeClasses(flag) {
+      if (flag.includes('Open/Herm')) return 'border-amber-400/60 bg-amber-400/15 text-amber-200';
+      if (flag.includes('COA')) return 'border-lime-400/60 bg-lime-400/15 text-lime-200';
+      if (flag.includes('Derived')) return 'border-indigo-400/50 bg-indigo-500/15 text-indigo-200';
+      if (flag.includes('Verified')) return 'border-cyan-400/50 bg-cyan-400/10 text-cyan-200';
+      return 'border-violet-400/40 bg-violet-500/15 text-violet-200';
+    }
+
+    function renderSupremeLogo(sizeClass = 'h-14 w-14') {
+      if (sgLogoDataUrl) {
+        return `<img src="${escapeHtml(sgLogoDataUrl)}" alt="Supreme Green Cannabis Genetics" class="${sizeClass} shrink-0 rounded-full border-2 border-lime-400/70 object-cover shadow-lg" />`;
+      }
+      return `
+        <div class="${sizeClass} flex shrink-0 items-center justify-center rounded-full border-2 border-white/60 bg-[#3a424d] text-lime-400 shadow-inner" title="Supreme Green Emblem Fallback">
+          <svg viewBox="0 0 64 64" class="h-9 w-9" fill="currentColor" aria-hidden="true">
+            <path d="M32 7c2.4 7.5 3.6 14.5 2.5 21.5 4.2-5.5 9.8-9.8 16.5-11.8-2.3 6.8-6.4 11.7-12.5 14.6 6.8-.6 13.4.9 19.5 4.5-6.6 2.8-12.6 3.5-18.3 2.1 3.7 3.6 6.5 8 8.3 13.1-5.8-2.3-10.7-5.8-14-10.4V57h-4V47.3c-3.3 4.6-8.2 8.1-14 10.4 1.8-5.1 4.6-9.5 8.3-13.1-5.7 1.4-11.7.7-18.3-2.1 6.1-3.6 12.7-5.1 19.5-4.5-6.1-2.9-10.2-7.8-12.5-14.6 6.7 2 12.3 6.3 16.5 11.8C28.4 21.5 29.6 14.5 32 7z"/>
+          </svg>
+        </div>
+      `;
+    }
+
+    function filterAndSort(list) {
+      const filtered = list.filter(p => {
+        if (state.typeFilter !== 'All' && p.type !== state.typeFilter) return false;
+        if (state.flagFilter !== 'All' && !(p.flags || []).includes(state.flagFilter)) return false;
+        return true;
+      });
+      const sorted = [...filtered];
+      if (state.sortBy === 'cultivar') sorted.sort((a, b) => a.cultivar.localeCompare(b.cultivar));
+      else if (state.sortBy === 'breeder') sorted.sort((a, b) => a.breeder.localeCompare(b.breeder));
+      else if (state.sortBy === 'count-desc') sorted.sort((a, b) => (Number(b.count) || 0) - (Number(a.count) || 0));
+      else if (state.sortBy === 'count-asc') sorted.sort((a, b) => (Number(a.count) || 0) - (Number(b.count) || 0));
+      return sorted;
+    }
+
+    function compactFilterBar(list) {
+      const types = ['All', ...new Set(list.map(p => p.type).filter(Boolean))];
+      const flags = ['All', ...new Set(list.flatMap(p => p.flags || []))];
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#3a2f66] bg-[#17122b] px-4 py-2.5 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-bold uppercase tracking-wider text-cyan-300">Type:</span>
+            ${types.map(t => `<button data-action="setType" data-val="${escapeHtml(t)}" class="rounded-full border px-2.5 py-1 font-semibold ${state.typeFilter === t ? 'border-cyan-300 bg-cyan-400/25 text-white' : 'border-[#3a2f66] bg-[#221b3d] text-[#c8c2e6]'}">${escapeHtml(t)}</button>`).join('')}
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-bold uppercase tracking-wider text-amber-300">Flag:</span>
+            ${flags.slice(0, 6).map(f => `<button data-action="setFlag" data-val="${escapeHtml(f)}" class="rounded-full border px-2.5 py-1 font-semibold ${state.flagFilter === f ? 'border-amber-300 bg-amber-400/25 text-amber-100' : 'border-[#3a2f66] bg-[#221b3d] text-[#c8c2e6]'}">${escapeHtml(f)}</button>`).join('')}
+          </div>
+          <select id="viewSortSelect" class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-2.5 py-1.5 text-xs font-semibold text-white outline-none focus:border-violet-400">
+            <option value="id" ${state.sortBy === 'id' ? 'selected' : ''}>Sort: Order</option>
+            <option value="cultivar" ${state.sortBy === 'cultivar' ? 'selected' : ''}>Sort: A–Z</option>
+            <option value="breeder" ${state.sortBy === 'breeder' ? 'selected' : ''}>Sort: Breeder</option>
+            <option value="count-desc" ${state.sortBy === 'count-desc' ? 'selected' : ''}>Seeds: High–Low</option>
+            <option value="count-asc" ${state.sortBy === 'count-asc' ? 'selected' : ''}>Seeds: Low–High</option>
+          </select>
+        </div>
+      `;
+    }
+
+    function renderPackCard(p) {
+      return `
+        <article class="pack-card flex flex-col gap-2.5 rounded-2xl p-4" data-type="${escapeHtml(p.type || 'Reg')}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h4 class="text-[15px] font-bold leading-snug text-white">${escapeHtml(p.cultivar)}</h4>
+              <p class="text-xs text-[#b5add9]">${escapeHtml(p.breeder)} • ${escapeHtml(p.storage || 'Vault')}</p>
+            </div>
+            <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${typeBadgeClasses(p.type)}">${escapeHtml(p.type || 'Reg')}</span>
+          </div>
+          <p class="text-xs text-[#e6e3f7]">${escapeHtml(p.lineage || 'Unknown lineage')}</p>
+          <div class="flex flex-wrap gap-1.5">
+            ${p.generation ? `<span class="rounded-md border border-[#3a2f66] bg-[#221b3d] px-2 py-0.5 text-[11px] text-[#d5d0f0]">${escapeHtml(p.generation)}</span>` : ''}
+            ${(p.flags || []).map(f => `<span class="rounded-md border px-2 py-0.5 text-[11px] font-medium ${flagBadgeClasses(f)}">${escapeHtml(f)}</span>`).join('')}
+          </div>
+          ${p.notes ? `<p class="line-clamp-2 text-[11px] text-[#a9a1cf]">${escapeHtml(p.notes)}</p>` : ''}
+          <div class="mt-auto flex items-center justify-between gap-2 border-t border-[#3a2f66]/80 pt-3">
+            <span class="text-xs text-[#b5add9]">Seeds: <strong class="text-base text-white">${Number(p.count) || 0}</strong></span>
+            <div class="flex items-center gap-1.5">
+              <button data-action="step" data-id="${escapeHtml(p.id)}" data-delta="-1" class="h-9 w-9 rounded-xl border border-[#3a2f66] bg-[#221b3d] text-base font-bold hover:border-rose-400">−</button>
+              <button data-action="step" data-id="${escapeHtml(p.id)}" data-delta="1" class="h-9 w-9 rounded-xl border border-[#3a2f66] bg-[#221b3d] text-base font-bold hover:border-lime-400">+</button>
+              <button data-action="soak" data-id="${escapeHtml(p.id)}" class="rounded-xl border border-cyan-400/50 bg-cyan-400/15 px-2.5 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/25">Soak</button>
+              <button data-action="edit" data-id="${escapeHtml(p.id)}" class="rounded-xl border border-violet-400/50 bg-violet-500/20 px-2.5 py-2 text-xs font-bold text-violet-100 hover:bg-violet-500/30">Edit</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function breadcrumb(label, parentView = null, parentLabel = null) {
+      return `
+        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <button data-nav="home" class="rounded-xl border border-cyan-400/50 bg-cyan-400/15 px-3 py-1.5 text-cyan-100 hover:bg-cyan-400/25">← Back to Home</button>
+          ${parentView ? `<button data-nav="${parentView}" class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3 py-1.5 text-[#d5d0f0] hover:border-violet-400">${escapeHtml(parentLabel)}</button>` : ''}
+          <span class="text-[#9d95c4]">/</span>
+          <span class="text-sm font-bold text-white">${escapeHtml(label)}</span>
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const totalSeeds = packs.reduce((s, p) => s + (Number(p.count) || 0), 0);
+      const sgCount = packs.filter(p => p.breeder === 'Supreme Green').length;
+      const breederCount = new Set(packs.map(p => p.breeder)).size;
+      const coaCount = packs.filter(hasCoa).length;
+      const activeSoaks = soaks.filter(s => s.status === 'soaking').length;
+
+      return `
+        <section class="view-enter flex flex-col gap-5">
+          <!-- Hero & Compact Stats Bar -->
+          <div class="rounded-3xl border border-[#3a2f66] bg-[#17122b]/90 p-5 sm:p-6">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h1 class="text-2xl font-black tracking-tight text-white sm:text-3xl">VaultSeed Hub v3, <span class="prism-text">99-Entry Vault.</span></h1>
+                <p class="mt-1 text-sm text-[#b5add9]">Tap any portal tile to drill into crosses, breeders, COAs, soak timers, reverse lineage, or JSON backups.</p>
+              </div>
+              <button data-action="newPack" class="rounded-2xl bg-gradient-to-r from-[#ff5c77] via-[#ffb020] to-[#7ce34a] px-4 py-2.5 text-sm font-extrabold text-[#120c1e] shadow-lg shadow-[#ff5c77]/25 hover:brightness-110">+ Add Pack</button>
+            </div>
+
+            <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+              <div class="rounded-2xl border border-[#3a2f66] border-t-4 border-t-violet-400 bg-[#221b3d]/70 px-4 py-2.5"><div class="text-[11px] font-bold uppercase text-[#b5add9]">Entries</div><div class="text-2xl font-black text-white">${packs.length}</div></div>
+              <div class="rounded-2xl border border-[#3a2f66] border-t-4 border-t-cyan-400 bg-[#221b3d]/70 px-4 py-2.5"><div class="text-[11px] font-bold uppercase text-[#b5add9]">Total Seeds</div><div class="text-2xl font-black text-white">${totalSeeds}</div></div>
+              <div class="rounded-2xl border border-[#3a2f66] border-t-4 border-t-amber-400 bg-[#221b3d]/70 px-4 py-2.5"><div class="text-[11px] font-bold uppercase text-[#b5add9]">Supreme Green</div><div class="text-2xl font-black text-white">${sgCount}</div></div>
+              <div class="rounded-2xl border border-[#3a2f66] border-t-4 border-t-lime-400 bg-[#221b3d]/70 px-4 py-2.5"><div class="text-[11px] font-bold uppercase text-[#b5add9]">COA / Bagseed</div><div class="text-2xl font-black text-white">${coaCount}</div></div>
+              <div class="rounded-2xl border border-[#3a2f66] border-t-4 border-t-rose-400 bg-[#221b3d]/70 px-4 py-2.5"><div class="text-[11px] font-bold uppercase text-[#b5add9]">Active Soaks</div><div class="text-2xl font-black text-white">${activeSoaks}</div></div>
+            </div>
+          </div>
+
+          <!-- Supreme Green Emblem Card (local 9476.jpg upload saved to vaultseed_hub_v3_logo) -->
+          <div class="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-lime-400/40 bg-gradient-to-r from-[#1a2626] via-[#17122b] to-[#231838] px-5 py-4">
+            <div class="flex items-center gap-4">
+              ${renderSupremeLogo('h-16 w-16')}
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-lime-300">Supreme Green Cannabis Genetics</div>
+                <div class="text-base font-extrabold text-white">${sgLogoDataUrl ? 'Custom Emblem Saved Locally' : 'Fallback Emblem Active (Upload 9476.jpg)'}</div>
+                <div class="text-xs text-[#b5add9]">Persisted under <code class="text-cyan-200">vaultseed_hub_v3_logo</code></div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="cursor-pointer rounded-xl border border-lime-400/60 bg-lime-400/15 px-3.5 py-2 text-xs font-bold text-lime-100 hover:bg-lime-400/25">
+                Upload 9476.jpg Logo
+                <input id="logoUploadInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              ${sgLogoDataUrl ? `<button data-action="clearLogo" class="rounded-xl border border-rose-400/50 bg-rose-500/15 px-3 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/25">Remove Logo</button>` : ''}
+            </div>
+          </div>
+
+          <!-- 6 Large Interactive Portal Tiles -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <button data-nav="supreme" class="portal-tile flex flex-col justify-between rounded-3xl border border-amber-400/50 bg-gradient-to-br from-[#2d1f11] via-[#1c142e] to-[#17122b] p-6 text-left">
+              <div class="flex items-center justify-between">
+                ${renderSupremeLogo('h-12 w-12')}
+                <span class="rounded-full border border-amber-400/50 bg-amber-400/15 px-3 py-1 text-xs font-bold text-amber-200">${sgCount} Crosses</span>
+              </div>
+              <div class="mt-5">
+                <h2 class="text-xl font-extrabold text-white">Supreme Green Vault</h2>
+                <p class="mt-1 text-sm text-[#cfc9e8]">Female × Male crosses, Tree Stars &amp; Fire Farms attributions.</p>
+              </div>
+            </button>
+
+            <button data-nav="breeders" class="portal-tile flex flex-col justify-between rounded-3xl border border-violet-400/50 bg-gradient-to-br from-[#291746] via-[#1a1333] to-[#17122b] p-6 text-left">
+              <div class="flex items-center justify-between">
+                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-400/20 text-2xl">🏷️</span>
+                <span class="rounded-full border border-violet-400/50 bg-violet-400/15 px-3 py-1 text-xs font-bold text-violet-200">${breederCount} Breeders</span>
+              </div>
+              <div class="mt-5">
+                <h2 class="text-xl font-extrabold text-white">All Breeders</h2>
+                <p class="mt-1 text-sm text-[#cfc9e8]">Humboldt Seed Co., LIT Farms, Seedsman, Fire Farms &amp; SG parents.</p>
+              </div>
+            </button>
+
+            <button data-nav="coa" class="portal-tile flex flex-col justify-between rounded-3xl border border-lime-400/50 bg-gradient-to-br from-[#162d1a] via-[#161a2d] to-[#17122b] p-6 text-left">
+              <div class="flex items-center justify-between">
+                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-lime-400/20 text-2xl">🧪</span>
+                <span class="rounded-full border border-lime-400/50 bg-lime-400/15 px-3 py-1 text-xs font-bold text-lime-200">${coaCount} Entries</span>
+              </div>
+              <div class="mt-5">
+                <h2 class="text-xl font-extrabold text-white">Bagseed &amp; COAs</h2>
+                <p class="mt-1 text-sm text-[#cfc9e8]">Open/Herm Pollination tags, COA batches &amp; terpene bars.</p>
+              </div>
+            </button>
+
+            <button data-nav="soaks" class="portal-tile flex flex-col justify-between rounded-3xl border border-cyan-400/50 bg-gradient-to-br from-[#102c36] via-[#161530] to-[#17122b] p-6 text-left">
+              <div class="flex items-center justify-between">
+                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-400/20 text-2xl">💧</span>
+                <span class="rounded-full border border-cyan-400/50 bg-cyan-400/15 px-3 py-1 text-xs font-bold text-cyan-200">${activeSoaks} Active</span>
+              </div>
+              <div class="mt-5">
+                <h2 class="text-xl font-extrabold text-white">Soak Timers</h2>
+                <p class="mt-1 text-sm text-[#cfc9e8]">Live germination timers with auto seed deduction.</p>
+              </div>
+            </button>
+
+            <button data-nav="lineage" class="portal-tile flex flex-col justify-between rounded-3xl border border-rose-400/50 bg-gradient-to-br from-[#341628] via-[#1b1430] to-[#17122b] p-6 text-left">
+              <div class="flex items-center justify-between">
+                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-400/20 text-2xl">🧬</span>
+                <span class="rounded-full border border-rose-400/50 bg-rose-400/15 px-3 py-1 text-xs font-bold text-rose-200">Lookup</span>
+              </div>
+              <div class="mt-5">
+                <h2 class="text-xl font-extrabold text-white">Lineage Lookup</h2>
+                <p class="mt-1 text-sm text-[#cfc9e8]">Reverse-search parent cuts, breeders &amp; commercial lineages.</p>
+              </div>
+            </button>
+
+            <button data-nav="backup" class="portal-tile flex flex-col justify-between rounded-3xl border border-indigo-400/50 bg-gradient-to-br from-[#192042] via-[#181430] to-[#17122b] p-6 text-left">
+              <div class="flex items-center justify-between">
+                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-400/20 text-2xl">⚙️</span>
+                <span class="rounded-full border border-indigo-400/50 bg-indigo-400/15 px-3 py-1 text-xs font-bold text-indigo-200">JSON</span>
+              </div>
+              <div class="mt-5">
+                <h2 class="text-xl font-extrabold text-white">+ Add / Backup</h2>
+                <p class="mt-1 text-sm text-[#cfc9e8]">Add packs, export/import JSON, or reset to 99 defaults.</p>
+              </div>
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSupremeView() {
+      const base = packs.filter(p => p.breeder === 'Supreme Green');
+      const list = filterAndSort(base);
+      return `
+        <section class="view-enter flex flex-col gap-4">
+          ${breadcrumb('Supreme Green Vault')}
+          ${compactFilterBar(base)}
+          <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">${list.map(renderPackCard).join('')}</div>
+        </section>
+      `;
+    }
+
+    function renderBreedersView() {
+      const counts = {};
+      packs.forEach(p => { counts[p.breeder] = (counts[p.breeder] || 0) + 1; });
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      return `
+        <section class="view-enter flex flex-col gap-4">
+          ${breadcrumb('All Breeders')}
+          <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            ${entries.map(([breeder, count]) => `
+              <button data-action="openBreeder" data-breeder="${escapeHtml(breeder)}" class="portal-tile flex items-center justify-between rounded-2xl border border-[#3a2f66] bg-[#17122b] p-5 text-left hover:border-cyan-400">
+                <div class="flex items-center gap-3">
+                  ${breeder === 'Supreme Green' ? renderSupremeLogo('h-10 w-10') : ''}
+                  <div>
+                    <div class="text-base font-extrabold text-white">${escapeHtml(breeder)}</div>
+                    <div class="text-xs text-[#b5add9]">Click to open packs</div>
+                  </div>
+                </div>
+                <span class="rounded-full border border-violet-400/50 bg-violet-500/20 px-3 py-1 text-sm font-black text-violet-100">${count}</span>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderBreederPacksView() {
+      const breeder = state.selectedBreeder || '';
+      const base = packs.filter(p => p.breeder === breeder);
+      const list = filterAndSort(base);
+      return `
+        <section class="view-enter flex flex-col gap-4">
+          ${breadcrumb(breeder, 'breeders', 'All Breeders')}
+          ${compactFilterBar(base)}
+          <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">${list.map(renderPackCard).join('')}</div>
+        </section>
+      `;
+    }
+
+    function renderCoaView() {
+      const base = packs.filter(hasCoa);
+      const list = filterAndSort(base);
+      return `
+        <section class="view-enter flex flex-col gap-4">
+          ${breadcrumb('Bagseed & COAs')}
+          ${compactFilterBar(base)}
+          <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            ${list.map(p => {
+              const coa = p.coa || {};
+              const terps = Array.isArray(coa.terpenes) ? coa.terpenes : [];
+              return `
+                <article class="flex flex-col gap-3 rounded-3xl border border-lime-400/45 bg-[#17122b] p-5">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 class="text-lg font-extrabold text-white">${escapeHtml(p.cultivar)}</h3>
+                      <p class="text-xs text-lime-200">${escapeHtml(p.breeder)} • ${escapeHtml(p.lineage)}</p>
+                      ${coa.batch ? `<p class="mt-1 text-[11px] text-amber-200">Batch: ${escapeHtml(coa.batch)}</p>` : ''}
+                    </div>
+                    <button data-action="edit" data-id="${escapeHtml(p.id)}" class="rounded-xl border border-violet-400/50 bg-violet-500/20 px-3 py-1.5 text-xs font-bold text-violet-100">Edit</button>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${(p.flags || []).map(f => `<span class="rounded-md border px-2 py-0.5 text-[11px] font-medium ${flagBadgeClasses(f)}">${escapeHtml(f)}</span>`).join('')}
+                  </div>
+                  ${coa.meta ? `<div class="text-xs text-[#b5add9]">${escapeHtml(coa.meta)}</div>` : ''}
+                  <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <div class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3 py-2"><div class="text-[10px] uppercase text-[#b5add9]">Total THC</div><div class="text-sm font-black text-lime-300">${escapeHtml(coa.totalThc || '—')}</div></div>
+                    <div class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3 py-2"><div class="text-[10px] uppercase text-[#b5add9]">THCa</div><div class="text-sm font-black text-cyan-300">${escapeHtml(coa.thca || '—')}</div></div>
+                    <div class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3 py-2"><div class="text-[10px] uppercase text-[#b5add9]">CBGa</div><div class="text-sm font-black text-amber-300">${escapeHtml(coa.cbga || '—')}</div></div>
+                    <div class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3 py-2"><div class="text-[10px] uppercase text-[#b5add9]">Terpenes</div><div class="text-sm font-black text-pink-300">${escapeHtml(coa.totalTerps || '—')}</div></div>
+                  </div>
+                  ${terps.length ? `
+                    <div class="flex flex-col gap-2 rounded-2xl border border-[#3a2f66] bg-[#120e24] p-3.5">
+                      <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Terpene Breakdown</div>
+                      ${terps.map(t => `
+                        <div class="flex items-center gap-2 text-xs">
+                          <span class="w-32 shrink-0 truncate font-medium text-[#e6e3f7]">${escapeHtml(t.name)}</span>
+                          <div class="h-2.5 flex-1 overflow-hidden rounded-full bg-[#261e44]"><div class="h-full rounded-full" style="width:${Number(t.pct) || 15}%;background:${t.color || '#14d8d4'};"></div></div>
+                          <span class="w-20 shrink-0 text-right font-semibold text-white">${escapeHtml(t.value)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : `<p class="text-xs text-[#b5add9]">${escapeHtml(p.notes || '')}</p>`}
+                  <div class="mt-auto flex items-center justify-between gap-2 border-t border-[#3a2f66] pt-3">
+                    <span class="text-xs text-[#b5add9]">Seeds: <strong class="text-white">${Number(p.count) || 0}</strong></span>
+                    <div class="flex items-center gap-1.5">
+                      <button data-action="step" data-id="${escapeHtml(p.id)}" data-delta="-1" class="h-8 w-8 rounded-lg border border-[#3a2f66] bg-[#221b3d] font-bold">−</button>
+                      <button data-action="step" data-id="${escapeHtml(p.id)}" data-delta="1" class="h-8 w-8 rounded-lg border border-[#3a2f66] bg-[#221b3d] font-bold">+</button>
+                      <button data-action="soak" data-id="${escapeHtml(p.id)}" class="rounded-lg border border-cyan-400/50 bg-cyan-400/15 px-2.5 py-1.5 text-xs font-bold text-cyan-200">Start Soak</button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSoaksView() {
+      return `
+        <section class="view-enter flex flex-col gap-4">
+          ${breadcrumb('Soak Timers')}
+          ${soaks.length ? soaks.map((s, idx) => {
+            const hrs = ((Date.now() - Number(s.startedAt || Date.now())) / 3600000).toFixed(1);
+            const done = s.status === 'sprouted';
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#3a2f66] border-l-4 ${done ? 'border-l-lime-400' : 'border-l-cyan-400'} bg-[#17122b] p-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-base font-bold text-white">${escapeHtml(s.cultivar)}</span>
+                    <span class="rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${done ? 'border-lime-400/60 bg-lime-400/15 text-lime-200' : 'border-cyan-400/60 bg-cyan-400/15 text-cyan-200'}">${escapeHtml(s.status)}</span>
+                  </div>
+                  <p class="mt-1 text-xs text-[#b5add9]">Started ${new Date(s.startedAt).toLocaleString()} • <strong class="text-amber-200">${hrs}h elapsed</strong></p>
+                </div>
+                <div class="flex items-center gap-2">
+                  ${!done ? `<button data-action="sprout" data-idx="${idx}" class="rounded-xl border border-lime-400/60 bg-lime-400/20 px-3 py-1.5 text-xs font-bold text-lime-100">Mark Sprouted</button>` : ''}
+                  <button data-action="delSoak" data-idx="${idx}" class="rounded-xl border border-rose-400/50 bg-rose-500/15 px-3 py-1.5 text-xs font-bold text-rose-200">Remove</button>
+                </div>
+              </div>
+            `;
+          }).join('') : `<div class="rounded-2xl border border-[#3a2f66] bg-[#17122b] p-8 text-center text-sm text-[#b5add9]">No active soak timers yet. Click <strong>Soak</strong> on any pack to begin.</div>`}
+        </section>
+      `;
+    }
+
+    function renderLineageView() {
+      const q = state.lineageQuery.trim().toLowerCase();
+      const matches = q
+        ? packs.filter(p =>
+            (p.cultivar || '').toLowerCase().includes(q) ||
+            (p.lineage || '').toLowerCase().includes(q) ||
+            (p.parentBreeders || []).some(pb => pb.toLowerCase().includes(q))
+          )
+        : [];
+      return `
+        <section class="view-enter flex flex-col gap-4">
+          ${breadcrumb('Lineage Lookup')}
+          <div class="rounded-3xl border border-rose-400/40 bg-[#17122b] p-5">
+            <h2 class="text-xl font-extrabold text-white">Reverse Lineage Lookup</h2>
+            <input id="lineageInput" type="search" value="${escapeHtml(state.lineageQuery)}" placeholder="Search KayDee1, Guicy G, Fire Farms, Humboldt Seed Company..." class="mt-3 w-full rounded-xl border border-[#3a2f66] bg-[#221b3d] px-4 py-2.5 text-sm text-white outline-none focus:border-rose-400" />
+            <div class="mt-3 flex flex-wrap gap-2">
+              ${POPULAR_PARENTS.map(chip => `<button data-action="parentChip" data-chip="${escapeHtml(chip)}" class="rounded-full border px-3 py-1 text-xs font-semibold ${state.lineageQuery.toLowerCase() === chip.toLowerCase() ? 'border-rose-300 bg-rose-500/30 text-white' : 'border-[#3a2f66] bg-[#221b3d] text-[#d5d0f0] hover:border-rose-400'}">${escapeHtml(chip)}</button>`).join('')}
+            </div>
+          </div>
+          ${q ? `<div class="text-xs font-semibold text-cyan-200">Found ${matches.length} matching pack(s)</div><div class="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">${matches.map(renderPackCard).join('')}</div>` : ''}
+        </section>
+      `;
+    }
+
+    function renderBackupView() {
+      return `
+        <section class="view-enter flex flex-col gap-4">
+          ${breadcrumb('+ Add / Backup')}
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <button data-action="newPack" class="portal-tile rounded-3xl border border-amber-400/50 bg-[#17122b] p-6 text-left"><div class="text-3xl">➕</div><h3 class="mt-3 text-lg font-extrabold text-white">Add New Seed Pack</h3><p class="mt-1 text-xs text-[#b5add9]">Log a cultivar, breeder, lineage, count, flags, and COA notes.</p></button>
+            <button data-action="exportJson" class="portal-tile rounded-3xl border border-cyan-400/50 bg-[#17122b] p-6 text-left"><div class="text-3xl">📤</div><h3 class="mt-3 text-lg font-extrabold text-white">Export JSON Backup</h3><p class="mt-1 text-xs text-[#b5add9]">Download all ${packs.length} entries and ${soaks.length} soak timers.</p></button>
+            <label class="portal-tile cursor-pointer rounded-3xl border border-lime-400/50 bg-[#17122b] p-6 text-left"><div class="text-3xl">📥</div><h3 class="mt-3 text-lg font-extrabold text-white">Import JSON Backup</h3><p class="mt-1 text-xs text-[#b5add9]">Merge a saved VaultSeed JSON file into v3.</p><input id="importJsonInput" type="file" accept=".json" class="hidden" /></label>
+            <button data-action="resetVault" class="portal-tile rounded-3xl border border-rose-400/50 bg-[#17122b] p-6 text-left"><div class="text-3xl">🔄</div><h3 class="mt-3 text-lg font-extrabold text-white">Reset to 99 Defaults</h3><p class="mt-1 text-xs text-[#b5add9]">Restore the preloaded 99-entry VaultSeed Hub v3 dataset.</p></button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSearchView() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const matches = packs.filter(p => [p.cultivar, p.breeder, p.lineage, p.notes, ...(p.parentBreeders || []), ...(p.flags || [])].join(' ').toLowerCase().includes(q));
+      return `
+        <section class="view-enter flex flex-col gap-4">
+          ${breadcrumb(`Search: "${state.searchQuery}"`)}
+          <div class="text-xs font-semibold text-cyan-200">${matches.length} pack(s) matched</div>
+          <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">${matches.length ? matches.map(renderPackCard).join('') : `<div class="col-span-full rounded-2xl border border-[#3a2f66] bg-[#17122b] p-8 text-center text-sm text-[#b5add9]">No matching packs found.</div>`}</div>
+        </section>
+      `;
+    }
+
+    function render() {
+      document.getElementById('headerHomeBtn').classList.toggle('hidden', state.view === 'home');
+      const main = document.getElementById('appMain');
+
+      if (state.view === 'home') {
+        main.innerHTML = renderHome();
+        const logoInp = document.getElementById('logoUploadInput');
+        if (logoInp) {
+          logoInp.addEventListener('change', e => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              sgLogoDataUrl = String(reader.result || '');
+              save();
+              render();
+              showToast('Saved Supreme Green logo locally.');
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+      } else if (state.view === 'supreme') main.innerHTML = renderSupremeView();
+      else if (state.view === 'breeders') main.innerHTML = renderBreedersView();
+      else if (state.view === 'breederPacks') main.innerHTML = renderBreederPacksView();
+      else if (state.view === 'coa') main.innerHTML = renderCoaView();
+      else if (state.view === 'soaks') main.innerHTML = renderSoaksView();
+      else if (state.view === 'search') main.innerHTML = renderSearchView();
+      else if (state.view === 'backup') {
+        main.innerHTML = renderBackupView();
+        const fileInput = document.getElementById('importJsonInput');
+        if (fileInput) {
+          fileInput.addEventListener('change', async e => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+              const data = JSON.parse(await file.text());
+              const incoming = Array.isArray(data) ? data : (data.packs || []);
+              incoming.forEach((item, i) => packs.push({ id: item.id || ('imp-' + Date.now() + '-' + i), ...item }));
+              if (Array.isArray(data.soaks)) soaks = [...soaks, ...data.soaks];
+              save();
+              render();
+              showToast(`Imported ${incoming.length} entry(s).`);
+            } catch (err) {
+              showToast('Invalid JSON backup file.');
+            }
+          });
+        }
+      } else if (state.view === 'lineage') {
+        main.innerHTML = renderLineageView();
+        const inp = document.getElementById('lineageInput');
+        if (inp) {
+          inp.addEventListener('input', e => {
+            state.lineageQuery = e.target.value;
+            render();
+            const fresh = document.getElementById('lineageInput');
+            if (fresh) { fresh.focus(); fresh.setSelectionRange(fresh.value.length, fresh.value.length); }
+          });
+        }
+      }
+
+      const sortSel = document.getElementById('viewSortSelect');
+      if (sortSel) sortSel.addEventListener('change', e => { state.sortBy = e.target.value; render(); });
+    }
+
+    function openPackModal(pack = null) {
+      const isNew = !pack;
+      const p = pack || { id: 'pack-' + Date.now(), cultivar: '', breeder: '', lineage: '', type: 'Reg', generation: 'F1', count: 0, storage: 'Vault', parentBreeders: [], flags: [], notes: '' };
+      const modal = document.getElementById('modalContent');
+      modal.innerHTML = `
+        <div class="flex items-center justify-between border-b border-[#3a2f66] pb-3">
+          <h2 class="text-lg font-extrabold text-white">${isNew ? 'Add New Pack' : 'Edit Pack'}</h2>
+          <button id="closeModalBtn" class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3 py-1.5 text-xs font-bold hover:border-rose-400">Close</button>
+        </div>
+        <div class="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <label class="flex flex-col gap-1 text-xs text-[#b5add9] sm:col-span-2">Cultivar<input id="fCultivar" value="${escapeHtml(p.cultivar)}" class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3 py-2 text-sm text-white" /></label>
+          <label class="flex flex-col gap-1 text-xs text-[#b5add9]">Breeder<input id="fBreeder" value="${escapeHtml(p.breeder)}" class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3 py-2 text-sm text-white" /></label>
+          <label class="flex flex-col gap-1 text-xs text-[#b5add9]">Storage<input id="fStorage" value="${escapeHtml(p.storage || 'Vault')}" class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3 py-2 text-sm text-white" /></label>
+          <label class="flex flex-col gap-1 text-xs text-[#b5add9] sm:col-span-2">Lineage<input id="fLineage" value="${escapeHtml(p.lineage)}" class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3 py-2 text-sm text-white" /></label>
+          <label class="flex flex-col gap-1 text-xs text-[#b5add9]">Type<input id="fType" value="${escapeHtml(p.type || 'Reg')}" class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3 py-2 text-sm text-white" /></label>
+          <label class="flex flex-col gap-1 text-xs text-[#b5add9]">Generation<input id="fGen" value="${escapeHtml(p.generation || '')}" class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3 py-2 text-sm text-white" /></label>
+          <label class="flex flex-col gap-1 text-xs text-[#b5add9]">Seed Count<input id="fCount" type="number" min="0" value="${Number(p.count) || 0}" class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3 py-2 text-sm text-white" /></label>
+          <label class="flex flex-col gap-1 text-xs text-[#b5add9]">Parent Breeders<input id="fParents" value="${escapeHtml((p.parentBreeders || []).join(', '))}" class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3 py-2 text-sm text-white" /></label>
+          <label class="flex flex-col gap-1 text-xs text-[#b5add9] sm:col-span-2">Flags<input id="fFlags" value="${escapeHtml((p.flags || []).join(', '))}" class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3 py-2 text-sm text-white" /></label>
+          <label class="flex flex-col gap-1 text-xs text-[#b5add9] sm:col-span-2">Notes / COA<textarea id="fNotes" rows="4" class="rounded-xl border border-[#3a2f66] bg-[#221b3d] px-3 py-2 text-sm text-white">${escapeHtml(p.notes || '')}</textarea></label>
+        </div>
+        <div class="mt-5 flex items-center justify-between gap-2">
+          ${!isNew ? `<button id="deletePackBtn" class="rounded-xl border border-rose-400/60 bg-rose-500/20 px-4 py-2 text-xs font-bold text-rose-200">Delete</button>` : '<span></span>'}
+          <button id="savePackBtn" class="rounded-xl bg-gradient-to-r from-[#ff5c77] via-[#ffb020] to-[#7ce34a] px-5 py-2.5 text-sm font-extrabold text-[#130d1f]">Save Pack</button>
+        </div>
+      `;
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.remove('hidden'); backdrop.classList.add('flex');
+      const close = () => { backdrop.classList.add('hidden'); backdrop.classList.remove('flex'); };
+      document.getElementById('closeModalBtn').onclick = close;
+      document.getElementById('savePackBtn').onclick = () => {
+        const updated = {
+          ...p,
+          cultivar: document.getElementById('fCultivar').value.trim() || 'Untitled',
+          breeder: document.getElementById('fBreeder').value.trim() || 'Unknown',
+          lineage: document.getElementById('fLineage').value.trim() || 'Unknown',
+          type: document.getElementById('fType').value.trim() || 'Reg',
+          generation: document.getElementById('fGen').value.trim(),
+          count: Math.max(0, Number(document.getElementById('fCount').value) || 0),
+          storage: document.getElementById('fStorage').value.trim() || 'Vault',
+          parentBreeders: document.getElementById('fParents').value.split(',').map(s => s.trim()).filter(Boolean),
+          flags: document.getElementById('fFlags').value.split(',').map(s => s.trim()).filter(Boolean),
+          notes: document.getElementById('fNotes').value
+        };
+        if (isNew) packs.unshift(updated);
+        else packs = packs.map(x => x.id === p.id ? updated : x);
+        save(); close(); render(); showToast(`Saved ${updated.cultivar}`);
+      };
+      const del = document.getElementById('deletePackBtn');
+      if (del) del.onclick = () => { packs = packs.filter(x => x.id !== p.id); save(); close(); render(); showToast(`Deleted ${p.cultivar}`); };
+    }
+
+    document.getElementById('brandHomeBtn').onclick = () => { state.view = 'home'; render(); };
+    document.getElementById('headerHomeBtn').onclick = () => { state.view = 'home'; render(); };
+    document.getElementById('globalSearch').addEventListener('input', e => {
+      state.searchQuery = e.target.value;
+      if (state.searchQuery.trim()) state.view = 'search';
+      else if (state.view === 'search') state.view = 'home';
+      render();
+    });
+    document.getElementById('modalBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'modalBackdrop') { e.currentTarget.classList.add('hidden'); e.currentTarget.classList.remove('flex'); }
+    });
+
+    document.addEventListener('click', e => {
+      const nav = e.target.closest('[data-nav]');
+      if (nav) {
+        state.view = nav.dataset.nav;
+        state.typeFilter = 'All';
+        state.flagFilter = 'All';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const act = btn.dataset.action;
+      if (act === 'openBreeder') { state.selectedBreeder = btn.dataset.breeder; state.view = 'breederPacks'; state.typeFilter = 'All'; state.flagFilter = 'All'; render(); }
+      else if (act === 'setType') { state.typeFilter = btn.dataset.val; render(); }
+      else if (act === 'setFlag') { state.flagFilter = btn.dataset.val; render(); }
+      else if (act === 'clearLogo') { sgLogoDataUrl = ''; save(); render(); showToast('Removed saved Supreme Green logo.'); }
+      else if (act === 'newPack') openPackModal(null);
+      else if (act === 'edit') { const p = packs.find(x => x.id === btn.dataset.id); if (p) openPackModal(p); }
+      else if (act === 'step') { const p = packs.find(x => x.id === btn.dataset.id); if (p) { p.count = Math.max(0, (Number(p.count) || 0) + Number(btn.dataset.delta)); save(); render(); } }
+      else if (act === 'soak') {
+        const p = packs.find(x => x.id === btn.dataset.id);
+        if (p) {
+          const ded = (Number(p.count) || 0) > 0 ? 1 : 0;
+          if (ded) p.count -= 1;
+          soaks.unshift({ packId: p.id, cultivar: p.cultivar, seeds: 1, startedAt: Date.now(), status: 'soaking' });
+          save(); render();
+          showToast(ded ? `Soaking 1x ${p.cultivar} (seed deducted)` : `Started soak timer for ${p.cultivar}`);
+        }
+      } else if (act === 'sprout') { const s = soaks[Number(btn.dataset.idx)]; if (s) { s.status = 'sprouted'; save(); render(); showToast(`Marked ${s.cultivar} as sprouted`); } }
+      else if (act === 'delSoak') { soaks.splice(Number(btn.dataset.idx), 1); save(); render(); }
+      else if (act === 'parentChip') { state.lineageQuery = btn.dataset.chip; render(); }
+      else if (act === 'exportJson') {
+        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), packs, soaks }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'vaultseed-hub-v3-backup.json'; a.click(); URL.revokeObjectURL(url);
+        showToast('Exported vaultseed-hub-v3-backup.json');
+      } else if (act === 'resetVault') {
+        if (!resetArmed) { resetArmed = true; showToast('Click Reset to 99 Defaults again within 4s to confirm.'); setTimeout(() => { resetArmed = false; }, 4000); return; }
+        resetArmed = false; packs = structuredClone(DEFAULT_PACKS); soaks = []; save(); render(); showToast('VaultSeed Hub v3 restored to 99 entries.');
+      }
+    });
+
+    setInterval(() => { if (state.view === 'soaks') render(); }, 60000);
+    render();
+  </script>
+</body>
+</html>
