@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>VaultSeed Hub v4</title>
+<meta name="theme-color" content="#0f172a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #131c31;
+    --surface-2: #1c2742;
+    --border: #2a395c;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #22c55e;
+    --accent-dim: rgba(34, 197, 94, 0.16);
+    --amber: #f59e0b;
+    --blue: #38bdf8;
+    --purple: #a78bfa;
+    --rose: #fb7185;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 48px;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(11, 17, 32, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 2px solid var(--accent);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--accent);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .brand-badge img { width: 100%; height: 100%; object-fit: cover; }
+  .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+  .brand small { display: block; font-size: 11px; color: var(--muted); }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, .btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+  button:hover { border-color: var(--accent); background: #223052; }
+  .btn-primary { background: var(--accent); color: #052e16; border-color: var(--accent); }
+  .btn-primary:hover { background: #4ade80; border-color: #4ade80; }
+  .btn-danger { color: var(--rose); border-color: rgba(251, 113, 133, 0.35); }
+  .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+  main { max-width: 1120px; margin: 0 auto; padding: 18px 16px; }
+  .hidden { display: none !important; }
+
+  /* Prism Home Hub */
+  .hub-hero {
+    background: linear-gradient(135deg, #132238 0%, #0f172a 60%, #102a22 100%);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .hub-stats { display: flex; gap: 18px; flex-wrap: wrap; }
+  .stat { background: rgba(255,255,255,0.04); padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.06); }
+  .stat strong { display: block; font-size: 20px; color: var(--accent); }
+  .stat span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .prism-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+  }
+  .tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .tile:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .tile .icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    display: grid; place-items: center; font-size: 18px;
+    background: var(--accent-dim); color: var(--accent);
+    overflow: hidden;
+  }
+  .tile .icon img { width: 100%; height: 100%; object-fit: cover; }
+  .tile h2 { font-size: 16px; }
+  .tile p { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+  .tile .pill {
+    margin-top: auto;
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  /* Toolbar & Index Bar */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    outline: none;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+  .search-input { flex: 1; min-width: 220px; }
+  .index-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 14px;
+  }
+  .index-chip {
+    min-width: 34px;
+    text-align: center;
+    padding: 4px 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border-radius: 7px;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .index-chip:hover, .index-chip.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Cards */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .vnum {
+    display: inline-block;
+    background: var(--accent);
+    color: #052e16;
+    font-weight: 800;
+    font-size: 11.5px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    margin-right: 6px;
+  }
+  .id-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface-2);
+    padding: 2px 6px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .card h3 { font-size: 15px; line-height: 1.3; }
+  .meta { font-size: 12px; color: var(--muted); }
+  .lineage { font-size: 12.5px; color: #cbd5e1; background: rgba(255,255,255,0.03); padding: 7px 9px; border-radius: 8px; }
+  .flags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .flag {
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14); color: var(--blue);
+  }
+  .flag.warn { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+  .flag.herm { background: rgba(251, 113, 133, 0.15); color: var(--rose); }
+  .flag.sg { background: var(--accent-dim); color: var(--accent); }
+  .card-foot {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    display: grid;
+    place-items: center;
+    z-index: 60;
+    padding: 16px;
+  }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .soak-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .soak-item:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" onclick="openView('hub')">
+    <div class="brand-badge" id="headerLogo">SG</div>
+    <div>
+      <h1>VaultSeed Hub v4</h1>
+      <small>Seed Vault &amp; Supreme Green #1–#43 Index</small>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button onclick="openView('hub')">Hub</button>
+    <button onclick="openView('catalog', 'all')">Vault</button>
+    <button class="btn-primary" onclick="openModal()">+ Add Seed</button>
+  </div>
+</header>
+
+<main>
+  <!-- HOME HUB -->
+  <section id="view-hub">
+    <div class="hub-hero">
+      <div>
+        <h2 style="font-size:20px;margin-bottom:4px;">Your Genetics Vault</h2>
+        <p style="color:var(--muted);font-size:13px;">Single-file local app. All edits persist automatically in your browser.</p>
+      </div>
+      <div class="hub-stats">
+        <div class="stat"><strong id="statTotal">0</strong><span>Entries</span></div>
+        <div class="stat"><strong id="statSG">43</strong><span>SG Crosses</span></div>
+        <div class="stat"><strong id="statSeeds">0</strong><span>Total Seeds</span></div>
+        <div class="stat"><strong id="statSoaks">0</strong><span>Active Soaks</span></div>
+      </div>
+    </div>
+
+    <div class="prism-grid">
+      <div class="tile" onclick="openView('catalog', 'sg')">
+        <div class="icon" id="tileSGIcon">🌿</div>
+        <h2>Supreme Green (#1–#43)</h2>
+        <p>Every personal cross mapped directly to its physical vault number with quick-jump index chips.</p>
+        <span class="pill" id="pillSG">43 crosses</span>
+      </div>
+      <div class="tile" onclick="openView('catalog', 'all')">
+        <div class="icon" style="background:rgba(56,189,248,0.15);color:var(--blue);">🗄️</div>
+        <h2>All Vault Entries</h2>
+        <p>Search by cultivar, breeder, lineage, pack ID, or vault number (e.g. #40, 41, sg-40).</p>
+        <span class="pill" id="pillAll">0 entries</span>
+      </div>
+      <div class="tile" onclick="openView('catalog', 'commercial')">
+        <div class="icon" style="background:rgba(167,139,250,0.15);color:var(--purple);">📦</div>
+        <h2>Commercial Packs</h2>
+        <p>Verified lineages for Seedsman, Humboldt Seed Co., Riot Seeds, Expert Seeds, Garden of Green &amp; more.</p>
+        <span class="pill" id="pillComm">0 packs</span>
+      </div>
+      <div class="tile" onclick="openView('catalog', 'bagseed')">
+        <div class="icon" style="background:rgba(251,113,133,0.15);color:var(--rose);">🧪</div>
+        <h2>Bagseeds &amp; COAs</h2>
+        <p>Codes MO flower-jar bagseeds flagged Open/Herm Pollination with logged COA batch numbers.</p>
+        <span class="pill" id="pillBag">0 bagseeds</span>
+      </div>
+      <div class="tile" onclick="openView('soaks')">
+        <div class="icon" style="background:rgba(245,158,11,0.15);color:var(--amber);">💧</div>
+        <h2>Soak &amp; Germ Log</h2>
+        <p>Track germination start times, elapsed hours, and quick soak timers directly in your browser.</p>
+        <span class="pill" id="pillSoaks">0 active</span>
+      </div>
+      <div class="tile" onclick="openView('backup')">
+        <div class="icon" style="background:rgba(148,163,184,0.15);color:#e2e8f0;">⚙️</div>
+        <h2>Backup &amp; Logo</h2>
+        <p>Export/import JSON backups when switching devices, or attach your Supreme Green logo locally.</p>
+        <span class="pill">LocalStorage</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATALOG VIEW -->
+  <section id="view-catalog" class="hidden">
+    <div class="toolbar">
+      <input id="searchInput" class="search-input" type="text" placeholder="Search #40, 41, sg-40, cultivar, breeder, lineage..." oninput="renderCatalog()" />
+      <select id="filterSelect" onchange="renderCatalog()">
+        <option value="all">All Entries</option>
+        <option value="sg">Supreme Green (#1–#43)</option>
+        <option value="commercial">Commercial Packs</option>
+        <option value="bagseed">Bagseeds / Open-Herm</option>
+        <option value="ref">SG Parent Ref Lines</option>
+      </select>
+      <button onclick="clearFilters()">Reset</button>
+    </div>
+
+    <div id="sgIndexBar" class="index-bar"></div>
+    <div id="catalogGrid" class="cards"></div>
+  </section>
+
+  <!-- SOAK LOG VIEW -->
+  <section id="view-soaks" class="hidden">
+    <div class="panel">
+      <h2 style="font-size:17px;margin-bottom:10px;">Start New Soak</h2>
+      <div class="toolbar" style="margin-bottom:0;">
+        <input id="soakLabel" class="search-input" type="text" placeholder="Cultivar / Vault # (e.g. #40 Jelly Rancher × KD1)" />
+        <input id="soakCount" type="number" min="1" value="1" style="width:90px;" />
+        <button class="btn-primary" onclick="addSoak()">Start Soak</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 style="font-size:17px;margin-bottom:6px;">Active &amp; Logged Soaks</h2>
+      <div id="soakList"></div>
+    </div>
+  </section>
+
+  <!-- BACKUP & LOGO VIEW -->
+  <section id="view-backup" class="hidden">
+    <div class="panel">
+      <h2 style="font-size:17px;margin-bottom:8px;">Supreme Green Logo (Local)</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Upload your circular <strong>9476.jpg</strong> badge here to store it locally in the app header and Supreme Green tile.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <input type="file" id="logoUpload" accept="image/*" onchange="handleLogoUpload(event)" />
+        <button class="btn-danger btn-sm" onclick="clearLogo()">Remove Logo</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 style="font-size:17px;margin-bottom:8px;">JSON Backup &amp; Restore</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Export before moving from a local file to GitHub Pages or another browser.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button class="btn-primary" onclick="exportBackup()">Export JSON Backup</button>
+        <label class="btn" style="cursor:pointer;">
+          Import JSON Backup
+          <input type="file" accept="application/json" style="display:none;" onchange="importBackup(event)" />
+        </label>
+        <button class="btn-danger" onclick="resetDefaults()">Reset to Default Data</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ADD / EDIT MODAL -->
+<div id="packModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <h2 id="modalTitle">Edit Entry</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Pack ID</label>
+        <input id="mId" type="text" />
+      </div>
+      <div class="form-group">
+        <label>Vault # (e.g. 40)</label>
+        <input id="mVaultNum" type="number" min="1" placeholder="Optional" />
+      </div>
+      <div class="form-group full">
+        <label>Cultivar / Cross Name</label>
+        <input id="mCultivar" type="text" />
+      </div>
+      <div class="form-group">
+        <label>Breeder</label>
+        <input id="mBreeder" type="text" />
+      </div>
+      <div class="form-group">
+        <label>Seed Count</label>
+        <input id="mCount" type="number" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <input id="mType" type="text" placeholder="Fem / Reg / Auto Fem" />
+      </div>
+      <div class="form-group">
+        <label>Generation</label>
+        <input id="mGen" type="text" placeholder="F1 / F2 / IBL / Clone" />
+      </div>
+      <div class="form-group full">
+        <label>Lineage (Female × Male)</label>
+        <input id="mLineage" type="text" />
+      </div>
+      <div class="form-group full">
+        <label>Flags (comma-separated)</label>
+        <input id="mFlags" type="text" placeholder="Bagseed, Open/Herm Pollination" />
+      </div>
+      <div class="form-group full">
+        <label>Notes / COA</label>
+        <textarea id="mNotes" rows="3"></textarea>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:6px;">
+      <button id="mDeleteBtn" class="btn-danger" onclick="deletePack()">Delete</button>
+      <div style="display:flex;gap:8px;margin-left:auto;">
+        <button onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" onclick="savePack()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_PACKS = 'vaultseed_hub_v4_packs';
+const STORAGE_SOAKS = 'vaultseed_hub_v4_soaks';
+const STORAGE_LOGO  = 'vaultseed_hub_v4_logo';
+
+const DEFAULT_PACKS = [
+  // === 43 SUPREME GREEN CROSSES (#1 - #43) ===
+  { id:"sg-01", vaultNum:1,  breeder:"Supreme Green", cultivar:"Trufflez #1 × KayDee1", lineage:"Trufflez #1 × KayDee1", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-02", vaultNum:2,  breeder:"Supreme Green", cultivar:"Tuff (clone) × Guicy G", lineage:"Tuff (clone) × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-03", vaultNum:3,  breeder:"Supreme Green", cultivar:"Color of Space #2 × KD1", lineage:"Color of Space #2 × KayDee1", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-04", vaultNum:4,  breeder:"Supreme Green", cultivar:"C.O.S. × Frozen Punch Mix", lineage:"Color of Space × Frozen Punch Mix", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-05", vaultNum:5,  breeder:"Supreme Green", cultivar:"Truff #1 × KD1", lineage:"Trufflez #1 × KayDee1", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-06", vaultNum:6,  breeder:"Supreme Green", cultivar:"Truff #4 × KD1", lineage:"Trufflez #4 × KayDee1", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-07", vaultNum:7,  breeder:"Supreme Green", cultivar:"(Gaslotti × PB Souffle) × F.P.M.", lineage:"(Gaslotti × Peanut Butter Souffle) × Frozen Punch Mix", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"Linked to b2-09 and b2-08." },
+  { id:"sg-08", vaultNum:8,  breeder:"Supreme Green", cultivar:"Truff #3 × KD1", lineage:"Trufflez #3 × KayDee1", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-09", vaultNum:9,  breeder:"Supreme Green", cultivar:"G.G. × F.P.M.", lineage:"Guicy G × Frozen Punch Mix", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-10", vaultNum:10, breeder:"Supreme Green", cultivar:"Geist O.G. × KD1", lineage:"Geist O.G. × KayDee1", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-11", vaultNum:11, breeder:"Supreme Green", cultivar:"Critical Kush (Barney's) × G.G.", lineage:"Critical Kush (Barney's) × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-12", vaultNum:12, breeder:"Supreme Green", cultivar:"Ltd. Sunset Sherbert × G.G.", lineage:"Limited Sunset Sherbert × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-13", vaultNum:13, breeder:"Supreme Green", cultivar:"Ltd. Sour Diesel × F.P.M.", lineage:"Limited Sour Diesel × Frozen Punch Mix", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-14", vaultNum:14, breeder:"Supreme Green", cultivar:"Purple Urkle × KD1", lineage:"Purple Urkle × KayDee1", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-15", vaultNum:15, breeder:"Supreme Green", cultivar:"Blue Dream (clone) × G.G.", lineage:"Blue Dream (clone) × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-16", vaultNum:16, breeder:"Supreme Green", cultivar:"Blueberry Muffin × G.G.", lineage:"Blueberry Muffin × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"Maternal: HSC Blueberry Muffin." },
+  { id:"sg-17", vaultNum:17, breeder:"Supreme Green", cultivar:"Red Hot Cookies #4 × G.G.", lineage:"Red Hot Cookies #4 × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-18", vaultNum:18, breeder:"Supreme Green", cultivar:"R.H.C. #1 × G.G.", lineage:"Red Hot Cookies #1 × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-19", vaultNum:19, breeder:"Supreme Green", cultivar:"R.H.C. #2 × G.G.", lineage:"Red Hot Cookies #2 × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-20", vaultNum:20, breeder:"Supreme Green", cultivar:"R.H.C. #3 × G.G.", lineage:"Red Hot Cookies #3 × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-21", vaultNum:21, breeder:"Supreme Green", cultivar:"R.H.C. #4 × KD1", lineage:"Red Hot Cookies #4 × KayDee1", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-22", vaultNum:22, breeder:"Supreme Green", cultivar:"Red Mandarin #1 × G.G.", lineage:"Red Mandarin #1 × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-23", vaultNum:23, breeder:"Supreme Green", cultivar:"Red Man #2 × G.G.", lineage:"Red Mandarin #2 × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"Pack A of Red Man #2 × G.G." },
+  { id:"sg-24", vaultNum:24, breeder:"Supreme Green", cultivar:"Red Man #2 × G.G.", lineage:"Red Mandarin #2 × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"Pack B of Red Man #2 × G.G." },
+  { id:"sg-25", vaultNum:25, breeder:"Supreme Green", cultivar:"Red Man #3 × G.G.", lineage:"Red Mandarin #3 × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-26", vaultNum:26, breeder:"Supreme Green", cultivar:"Red Man #4 × G.G.", lineage:"Red Mandarin #4 × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-27", vaultNum:27, breeder:"Supreme Green", cultivar:"Alaskan Purple × G.G.", lineage:"Alaskan Purple × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"Tied to Seedsman Alaskan Purple (b2-04)." },
+  { id:"sg-28", vaultNum:28, breeder:"Supreme Green", cultivar:"G.G. × G.G. F2", lineage:"Guicy G × Guicy G", type:"Reg", generation:"F2", count:0, storage:"Vault", flags:["Supreme Green","F2"], notes:"" },
+  { id:"sg-29", vaultNum:29, breeder:"Supreme Green", cultivar:"Sunset Sherb × G.G.", lineage:"Sunset Sherbert × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-30", vaultNum:30, breeder:"Supreme Green", cultivar:"Purp Urk × G.G.", lineage:"Purple Urkle × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-31", vaultNum:31, breeder:"Supreme Green", cultivar:"Blueberry Cupcake × KD1", lineage:"Blueberry Cupcake × KayDee1", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"Maternal: HSC Blueberry Cupcake." },
+  { id:"sg-32", vaultNum:32, breeder:"Supreme Green", cultivar:"B.B.M. × G.G. (20 B.D. × G.G. included) ☆", lineage:"Blueberry Muffin × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green","Bonus Mix"], notes:"Includes 20 Blue Dream × Guicy G seeds." },
+  { id:"sg-33", vaultNum:33, breeder:"Supreme Green", cultivar:"Jelly Rancher × G.G.", lineage:"Jelly Rancher × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"Maternal: HSC Jelly Rancher." },
+  { id:"sg-34", vaultNum:34, breeder:"Supreme Green", cultivar:"B.D. × G.G.", lineage:"Blue Dream × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-35", vaultNum:35, breeder:"Supreme Green", cultivar:"Ltd. Sunset Sherb × G.G.", lineage:"Limited Sunset Sherbert × Guicy G", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-36", vaultNum:36, breeder:"Supreme Green", cultivar:"Kritical Kush × KD1", lineage:"Kritical Kush × KayDee1", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-37", vaultNum:37, breeder:"Supreme Green", cultivar:"G.G. × KD1 ([m] FPM?)", lineage:"Guicy G × KayDee1 (possible FPM)", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green","Uncertain Male"], notes:"Suspected KayDee1 / possible Frozen Punch Mix pollen." },
+  { id:"sg-38", vaultNum:38, breeder:"Supreme Green", cultivar:"Stay Puft × F.P.M.", lineage:"Stay Puft × Frozen Punch Mix", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-39", vaultNum:39, breeder:"Supreme Green", cultivar:"Truff #2 × KD1", lineage:"Trufflez #2 × KayDee1", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-40", vaultNum:40, breeder:"Supreme Green", cultivar:"Jelly Rancher × KD1", lineage:"Jelly Rancher × KayDee1", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"Maternal: HSC Jelly Rancher." },
+  { id:"sg-41", vaultNum:41, breeder:"Supreme Green", cultivar:"Purp Urk × KD1", lineage:"Purple Urkle × KayDee1", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green"], notes:"" },
+  { id:"sg-42", vaultNum:42, breeder:"Supreme Green", cultivar:"TM Chad × KD1 ([m] FPM?)", lineage:"Trademark Chad × KayDee1 (possible FPM)", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green","Uncertain Male"], notes:"Suspected KayDee1 / possible Frozen Punch Mix pollen." },
+  { id:"sg-43", vaultNum:43, breeder:"Supreme Green", cultivar:"White Haze × KD1 ([m] FPM?)", lineage:"White Haze × KayDee1 (possible FPM)", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Supreme Green","Uncertain Male"], notes:"Suspected KayDee1 / possible Frozen Punch Mix pollen." },
+
+  // === COMMERCIAL PACKS ===
+  { id:"c1-03", breeder:"Seedsman", cultivar:"Strawberry Kush (or OG × SD)", lineage:"OG Kush × Strawberry Diesel", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"From 9400.jpg; commercial lineage added." },
+  { id:"c1-04", breeder:"Seedsman", cultivar:"The White × Rolex OG", lineage:"The White × Rolex OG", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"From 9401.jpg; commercial lineage added." },
+  { id:"c1-05", breeder:"Seedsman", cultivar:"Gelat.OG", lineage:"Gelato × OG Kush", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"From 9402.jpg; commercial lineage added." },
+  { id:"c1-07", breeder:"Humboldt Seed Organization", cultivar:"Geistgrow O.G.", lineage:"OG Kush line", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"From 9404.jpg." },
+  { id:"c1-08", breeder:"Riot Seeds", cultivar:"Trademark Chad", lineage:"Durban Poison × Blue Bonnet", type:"Reg", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"From 9405.jpg; commercial lineage added." },
+  { id:"c1-10", breeder:"Seedsman", cultivar:"Eletta Campana × Speed Bud Auto", lineage:"Eletta Campana Selezionata × Speed Bud Auto (photoperiod Fem release)", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"From 9407.jpg; carries CBD hemp-selection base without the auto trait." },
+  { id:"b2-02", breeder:"Seedsman", cultivar:"Badazz Cheese", lineage:"Badazz OG × UK Cheese", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"From 9409.jpg; commercial lineage added." },
+  { id:"b2-03", breeder:"Seedsman", cultivar:"Peyote Gorilla", lineage:"Gorilla Glue #4 × Peyote Purple", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"From 9410.jpg; commercial lineage added." },
+  { id:"b2-04", breeder:"Seedsman", cultivar:"Alaskan Purple", lineage:"Purple Alaskan × Kush × Brazilian Sativa", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"From 9411.jpg; also tied to Supreme Green sg-27." },
+  { id:"b2-05", breeder:"Seedsman", cultivar:"Wedding Cake (L.E.)", lineage:"Limited Edition (unverified)", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"Seedsman Limited Edition." },
+  { id:"b3-01", breeder:"Seedsman", cultivar:"Strawberry Cheesecake Auto", lineage:"Strawberry Banana Auto × Cheese Auto", type:"Auto Fem", generation:"F1", count:3, storage:"Vault", flags:["Commercial"], notes:"From 9424.jpg; commercial lineage added." },
+  { id:"b3-02", breeder:"Expert Seeds", cultivar:"Expert Gorilla Auto", lineage:"(Chem Sis × Sour Dubb) × Chocolate Diesel", type:"Auto Fem", generation:"F1", count:5, storage:"Vault", flags:["Commercial"], notes:"From 9425.jpg; 3+2 free promo pack; GG4 line reference." },
+  { id:"b3-04", breeder:"Seedsman", cultivar:"Critical", lineage:"Unknown (unverified)", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"Seedsman release." },
+  { id:"b3-05", breeder:"Seedsman", cultivar:"Gelat.OG (baggie)", lineage:"Gelato × OG Kush", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"From 9426.jpg baggie; commercial lineage added." },
+  { id:"b3-06", breeder:"Seedsman", cultivar:"Blueberry", lineage:"Afghani × Purple Thai", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"From 9426.jpg baggie; DJ Short Blueberry line reference." },
+  { id:"b3-07", breeder:"Seedsman", cultivar:"White Widow (Pack A)", lineage:"Brazilian Sativa × South Indian Indica", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"From 9426.jpg baggie (Pack A)." },
+  { id:"b3-08", breeder:"Seedsman", cultivar:"OG Kush", lineage:"Afghan Kush Landrace × OG Kush", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"From 9426.jpg baggie." },
+  { id:"b3-09", breeder:"Seedsman", cultivar:"White Widow (Pack B)", lineage:"Brazilian Sativa × South Indian Indica", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"From 9426.jpg baggie (Pack B); separate baggie." },
+  { id:"b3-10", breeder:"Seedsman", cultivar:"Critical Kush", lineage:"Unknown (unverified; separate from Barney's Critical Kush)", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial"], notes:"Separate from Barney's Critical Kush and SG Kritical Kush." },
+  { id:"b3-11", breeder:"Garden of Green", cultivar:"Candy Land (Pack A)", lineage:"Bay Platinum Cookies × Granddaddy Purple", type:"Fem", generation:"F1", count:1, storage:"Vault", flags:["Commercial"], notes:"From 9416.jpg (Pack A); 1 seed visible." },
+  { id:"b3-12", breeder:"Garden of Green", cultivar:"Candy Land (Pack B)", lineage:"Bay Platinum Cookies × Granddaddy Purple", type:"Fem", generation:"F1", count:1, storage:"Vault", flags:["Commercial"], notes:"From 9415.jpg (Pack B); 1 seed visible, separate baggie." },
+  { id:"b3-13", breeder:"Pyramid Seeds", cultivar:"Purple", lineage:"Mendocino Purps selection", type:"Fem", generation:"F1", count:1, storage:"Vault", flags:["Commercial"], notes:"From 9414.jpg; 1 seed visible." },
+
+  // === CODES MO BAGSEEDS ===
+  { id:"b5-01", breeder:"Codes MO", cultivar:"Member Berry", lineage:"Maternal reference only (unknown pollen donor)", type:"Bagseed", generation:"Unknown", count:0, storage:"Vault", flags:["Opened / Low Stock","Bagseed","Open/Herm Pollination"], notes:"Probable open/herm jar pollination (pollen donor unknown); COA/lineage is maternal reference only. Lucid Green COA: 25.05% THCa, 1.758% CBGa, 0.5187% D9-THC." },
+  { id:"b5-02", breeder:"Codes MO", cultivar:"Zowah", lineage:"Maternal reference only (unknown pollen donor)", type:"Bagseed", generation:"Unknown", count:0, storage:"Vault", flags:["Opened / Low Stock","Bagseed","Open/Herm Pollination"], notes:"Probable open/herm jar pollination (pollen donor unknown); COA/lineage is maternal reference only. ContiCorp Labs (2025-09-12), Batch 1A40C0300002DB6000107060: 22.884% Total THC." },
+  { id:"b5-03", breeder:"Codes MO", cultivar:"Triangle Mints", lineage:"Maternal reference only (unknown pollen donor)", type:"Bagseed", generation:"Unknown", count:0, storage:"Vault", flags:["Opened / Low Stock","Bagseed","Open/Herm Pollination"], notes:"Probable open/herm jar pollination (pollen donor unknown); COA/lineage is maternal reference only. Lucid Green COA: 25.87% Total THC; 9453.jpg bag Batch 1A40C0300001AF9000090400." },
+  { id:"b5-04", breeder:"Codes MO", cultivar:"Fortune Cookie", lineage:"Maternal reference only (unknown pollen donor)", type:"Bagseed", generation:"Unknown", count:0, storage:"Vault", flags:["Bagseed","COA Logged","Open/Herm Pollination"], notes:"Probable open/herm jar pollination (pollen donor unknown); COA/lineage is maternal reference only. Lucid Green COA Batch 1a40c0300002db6000104160: 21.73% Total THC." },
+
+  // === HUMBOLDT SEED COMPANY ===
+  { id:"hsc-01", breeder:"Humboldt Seed Company", cultivar:"Jelly Rancher", lineage:"Hella Jelly × Notorious T.H.C.", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial","Derived from SG Crosses","Verify Count"], notes:"Referenced in Supreme Green #33 and #40." },
+  { id:"hsc-02", breeder:"Humboldt Seed Company", cultivar:"Blueberry Muffin", lineage:"Purple Panty Dropper × Razzleberry", type:"Fem", generation:"IBL", count:0, storage:"Vault", flags:["Commercial","Derived from SG Crosses","Verify Count"], notes:"Referenced in Supreme Green #16 and #32." },
+  { id:"hsc-03", breeder:"Humboldt Seed Company", cultivar:"Blueberry Cupcake", lineage:"Blueberry Muffin × Wedding Cake", type:"Fem", generation:"F1", count:0, storage:"Vault", flags:["Commercial","Derived from SG Crosses","Verify Count"], notes:"Referenced in Supreme Green #31." },
+
+  // === DERIVED SG PARENT / DONOR REFERENCE LINES ===
+  { id:"sg-ref-01", breeder:"Aficionado Seed Company", cultivar:"Trufflez (#1–#4 & Tuff Clone)", lineage:"Trufflez line (clone/selections)", type:"Reg", generation:"Selection", count:0, storage:"Vault", flags:["Derived from SG Crosses","Verify Count"], notes:"Backfilled from Supreme Green #1, #2, #5, #6, #8, #39." },
+  { id:"sg-ref-02", breeder:"Freeborn Selections", cultivar:"KayDee1", lineage:"Freeborn Selections donor line", type:"Reg", generation:"P", count:0, storage:"Vault", flags:["Derived from SG Crosses","Pollen Donor","Verify Count"], notes:"Backfilled as paternal/donor line across Supreme Green crosses." },
+  { id:"sg-ref-03", breeder:"In House Genetics", cultivar:"Color of Space", lineage:"In House Genetics line", type:"Reg", generation:"P", count:0, storage:"Vault", flags:["Derived from SG Crosses","Verify Count"], notes:"Backfilled from Supreme Green #3 and #4." },
+  { id:"sg-ref-04", breeder:"Exotic Genetix", cultivar:"Guicy G", lineage:"Exotic Genetix donor line", type:"Reg", generation:"P", count:0, storage:"Vault", flags:["Derived from SG Crosses","Pollen Donor","Verify Count"], notes:"Backfilled from Supreme Green Guicy G crosses and #28 F2." },
+  { id:"sg-ref-05", breeder:"Geistgrow", cultivar:"Geist OG", lineage:"OG Kush line", type:"Reg", generation:"P", count:0, storage:"Vault", flags:["Derived from SG Crosses","Verify Count"], notes:"Backfilled from Supreme Green #10." },
+  { id:"sg-ref-06", breeder:"Barney's Farm", cultivar:"Critical Kush (Barney's)", lineage:"Critical Kush", type:"Reg", generation:"P", count:0, storage:"Vault", flags:["Derived from SG Crosses","Verify Count"], notes:"Backfilled from Supreme Green #11." },
+  { id:"sg-ref-07", breeder:"Clone / Legacy", cultivar:"Limited Sunset Sherbert", lineage:"Sunset Sherbert (Limited)", type:"Reg", generation:"Clone", count:0, storage:"Vault", flags:["Derived from SG Crosses","Verify Count"], notes:"Backfilled from Supreme Green #12 and #35." },
+  { id:"sg-ref-08", breeder:"Clone / Legacy", cultivar:"Purple Urkle (Clone)", lineage:"Purple Urkle", type:"Reg", generation:"Clone", count:0, storage:"Vault", flags:["Derived from SG Crosses","Verify Count"], notes:"Backfilled from Supreme Green #14, #30, #41." },
+  { id:"sg-ref-09", breeder:"Clone / Legacy", cultivar:"Blue Dream (clone)", lineage:"Blue Dream", type:"Reg", generation:"Clone", count:0, storage:"Vault", flags:["Derived from SG Crosses","Verify Count"], notes:"Backfilled from Supreme Green #15 and #34." },
+  { id:"sg-ref-10", breeder:"Sweet Seeds", cultivar:"Red Hot Cookies", lineage:"Sweet Seeds line (#1–#4)", type:"Reg", generation:"P", count:0, storage:"Vault", flags:["Derived from SG Crosses","Verify Count"], notes:"Backfilled from Supreme Green #17 through #21." },
+  { id:"sg-ref-11", breeder:"Sweet Seeds", cultivar:"Red Mandarin", lineage:"Sweet Seeds line (#1–#4)", type:"Reg", generation:"P", count:0, storage:"Vault", flags:["Derived from SG Crosses","Verify Count"], notes:"Backfilled from Supreme Green #22 through #26." },
+  { id:"sg-ref-12", breeder:"Clone / Legacy", cultivar:"Sunset Sherbert", lineage:"Sunset Sherbert", type:"Reg", generation:"Clone", count:0, storage:"Vault", flags:["Derived from SG Crosses","Verify Count"], notes:"Backfilled from Supreme Green #29." },
+  { id:"sg-ref-13", breeder:"Unknown", cultivar:"Kritical Kush", lineage:"Kritical Kush", type:"Reg", generation:"P", count:0, storage:"Vault", flags:["Derived from SG Crosses","Verify Count"], notes:"Backfilled from Supreme Green #36." },
+  { id:"sg-ref-14", breeder:"Compound Genetics", cultivar:"Stay Puft", lineage:"Compound Genetics line", type:"Reg", generation:"P", count:0, storage:"Vault", flags:["Derived from SG Crosses","Verify Count"], notes:"Backfilled from Supreme Green #38." }
+];
+
+let packs = JSON.parse(localStorage.getItem(STORAGE_PACKS) || 'null') || structuredClone(DEFAULT_PACKS);
+let soaks = JSON.parse(localStorage.getItem(STORAGE_SOAKS) || '[]');
+let editingId = null;
+let activeVaultChip = null;
+
+function saveState() {
+  localStorage.setItem(STORAGE_PACKS, JSON.stringify(packs));
+  localStorage.setItem(STORAGE_SOAKS, JSON.stringify(soaks));
+  updateStats();
+}
+
+function applyLogo() {
+  const data = localStorage.getItem(STORAGE_LOGO);
+  const badge = document.getElementById('headerLogo');
+  const tile = document.getElementById('tileSGIcon');
+  if (data) {
+    badge.innerHTML = `<img src="${data}" alt="Supreme Green Logo">`;
+    tile.innerHTML = `<img src="${data}" alt="Supreme Green Logo">`;
+  } else {
+    badge.textContent = 'SG';
+    tile.textContent = '🌿';
+  }
+}
+
+function handleLogoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    localStorage.setItem(STORAGE_LOGO, reader.result);
+    applyLogo();
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearLogo() {
+  localStorage.removeItem(STORAGE_LOGO);
+  applyLogo();
+}
+
+function openView(name, filterVal) {
+  ['hub', 'catalog', 'soaks', 'backup'].forEach(v => {
+    document.getElementById('view-' + v).classList.toggle('hidden', v !== name);
+  });
+  if (name === 'catalog') {
+    if (filterVal) document.getElementById('filterSelect').value = filterVal;
+    renderCatalog();
+  }
+  if (name === 'soaks') renderSoaks();
+  updateStats();
+}
+
+function updateStats() {
+  const sgCount = packs.filter(p => p.breeder === 'Supreme Green' || (p.vaultNum >= 1 && p.vaultNum <= 43)).length;
+  const commCount = packs.filter(p => (p.flags || []).includes('Commercial')).length;
+  const bagCount = packs.filter(p => (p.flags || []).includes('Bagseed')).length;
+  const totalSeeds = packs.reduce((sum, p) => sum + (Number(p.count) || 0), 0);
+
+  document.getElementById('statTotal').textContent = packs.length;
+  document.getElementById('statSG').textContent = sgCount;
+  document.getElementById('statSeeds').textContent = totalSeeds;
+  document.getElementById('statSoaks').textContent = soaks.length;
+
+  document.getElementById('pillSG').textContent = sgCount + ' crosses';
+  document.getElementById('pillAll').textContent = packs.length + ' entries';
+  document.getElementById('pillComm').textContent = commCount + ' packs';
+  document.getElementById('pillBag').textContent = bagCount + ' bagseeds';
+  document.getElementById('pillSoaks').textContent = soaks.length + ' active';
+}
+
+function buildIndexBar() {
+  const bar = document.getElementById('sgIndexBar');
+  let html = `<button class="index-chip ${activeVaultChip === null ? 'active' : ''}" onclick="jumpVault(null)">All</button>`;
+  for (let i = 1; i <= 43; i++) {
+    html += `<button class="index-chip ${activeVaultChip === i ? 'active' : ''}" onclick="jumpVault(${i})">#${i}</button>`;
+  }
+  bar.innerHTML = html;
+}
+
+function jumpVault(num) {
+  activeVaultChip = num;
+  document.getElementById('filterSelect').value = num ? 'sg' : document.getElementById('filterSelect').value;
+  document.getElementById('searchInput').value = num ? '#' + num : '';
+  renderCatalog();
+}
+
+function clearFilters() {
+  activeVaultChip = null;
+  document.getElementById('searchInput').value = '';
+  document.getElementById('filterSelect').value = 'all';
+  renderCatalog();
+}
+
+function flagClass(f) {
+  if (/herm|bagseed/i.test(f)) return 'flag herm';
+  if (/uncertain|verify|low/i.test(f)) return 'flag warn';
+  if (/supreme/i.test(f)) return 'flag sg';
+  return 'flag';
+}
+
+function renderCatalog() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const f = document.getElementById('filterSelect').value;
+  const bar = document.getElementById('sgIndexBar');
+  bar.classList.toggle('hidden', f !== 'sg' && f !== 'all');
+  buildIndexBar();
+
+  const filtered = packs.filter(p => {
+    const flags = p.flags || [];
+    if (f === 'sg' && !(p.breeder === 'Supreme Green' || (p.vaultNum >= 1 && p.vaultNum <= 43))) return false;
+    if (f === 'commercial' && !flags.includes('Commercial')) return false;
+    if (f === 'bagseed' && !flags.includes('Bagseed')) return false;
+    if (f === 'ref' && !flags.includes('Derived from SG Crosses')) return false;
+
+    if (!q) return true;
+    const cleanQ = q.replace(/^#/, '');
+    if (/^\d+$/.test(cleanQ) && p.vaultNum !== undefined && String(p.vaultNum) === cleanQ) return true;
+    const hay = [
+      p.id, p.vaultNum ? '#' + p.vaultNum : '', p.breeder, p.cultivar,
+      p.lineage, p.type, p.generation, flags.join(' '), p.notes
+    ].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+
+  const grid = document.getElementById('catalogGrid');
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);">No matching seeds found.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => `
+    <div class="card">
+      <div class="card-head">
+        <h3>${p.vaultNum ? `<span class="vnum">#${p.vaultNum}</span>` : ''}${escapeHtml(p.cultivar)}</h3>
+        <span class="id-tag">${escapeHtml(p.id)}</span>
+      </div>
+      <div class="meta">${escapeHtml(p.breeder)} • ${escapeHtml(p.type || '—')} • ${escapeHtml(p.generation || '—')}</div>
+      <div class="lineage">${escapeHtml(p.lineage || '—')}</div>
+      ${p.notes ? `<div class="meta" style="line-height:1.35;">${escapeHtml(p.notes)}</div>` : ''}
+      <div class="flags">${(p.flags || []).map(fl => `<span class="${flagClass(fl)}">${escapeHtml(fl)}</span>`).join('')}</div>
+      <div class="card-foot">
+        <span style="font-size:12.5px;font-weight:700;">Seeds: ${Number(p.count) || 0}</span>
+        <button class="btn-sm" onclick="openModal('${escapeAttr(p.id)}')">Edit</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s) { return String(s ?? '').replace(/'/g, "\\'"); }
+
+function openModal(id) {
+  editingId = id || null;
+  const p = id ? packs.find(x => x.id === id) : { id: 'custom-' + Date.now().toString().slice(-4), vaultNum:'', cultivar:'', breeder:'', count:0, type:'Reg', generation:'F1', lineage:'', flags:[], notes:'' };
+  document.getElementById('modalTitle').textContent = id ? `Edit ${id}` : 'Add Seed Entry';
+  document.getElementById('mId').value = p.id || '';
+  document.getElementById('mVaultNum').value = p.vaultNum ?? '';
+  document.getElementById('mCultivar').value = p.cultivar || '';
+  document.getElementById('mBreeder').value = p.breeder || '';
+  document.getElementById('mCount').value = p.count ?? 0;
+  document.getElementById('mType').value = p.type || '';
+  document.getElementById('mGen').value = p.generation || '';
+  document.getElementById('mLineage').value = p.lineage || '';
+  document.getElementById('mFlags').value = (p.flags || []).join(', ');
+  document.getElementById('mNotes').value = p.notes || '';
+  document.getElementById('mDeleteBtn').classList.toggle('hidden', !id);
+  document.getElementById('packModal').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('packModal').classList.add('hidden');
+  editingId = null;
+}
+
+function savePack() {
+  const obj = {
+    id: document.getElementById('mId').value.trim() || ('custom-' + Date.now()),
+    vaultNum: document.getElementById('mVaultNum').value ? Number(document.getElementById('mVaultNum').value) : undefined,
+    cultivar: document.getElementById('mCultivar').value.trim() || 'Unnamed',
+    breeder: document.getElementById('mBreeder').value.trim() || 'Unknown',
+    count: Number(document.getElementById('mCount').value) || 0,
+    type: document.getElementById('mType').value.trim(),
+    generation: document.getElementById('mGen').value.trim(),
+    lineage: document.getElementById('mLineage').value.trim(),
+    flags: document.getElementById('mFlags').value.split(',').map(s => s.trim()).filter(Boolean),
+    notes: document.getElementById('mNotes').value.trim(),
+    storage: 'Vault'
+  };
+  if (editingId) {
+    const idx = packs.findIndex(x => x.id === editingId);
+    if (idx >= 0) packs[idx] = obj;
+  } else {
+    packs.unshift(obj);
+  }
+  saveState();
+  closeModal();
+  renderCatalog();
+}
+
+function deletePack() {
+  if (!editingId) return;
+  packs = packs.filter(x => x.id !== editingId);
+  saveState();
+  closeModal();
+  renderCatalog();
+}
+
+function addSoak() {
+  const label = document.getElementById('soakLabel').value.trim();
+  const count = Number(document.getElementById('soakCount').value) || 1;
+  if (!label) return;
+  soaks.unshift({ id: Date.now(), label, count, start: Date.now() });
+  document.getElementById('soakLabel').value = '';
+  saveState();
+  renderSoaks();
+}
+
+function removeSoak(id) {
+  soaks = soaks.filter(s => s.id !== id);
+  saveState();
+  renderSoaks();
+}
+
+function renderSoaks() {
+  const el = document.getElementById('soakList');
+  if (!soaks.length) {
+    el.innerHTML = `<p style="color:var(--muted);font-size:13px;">No active soaks logged yet.</p>`;
+    return;
+  }
+  el.innerHTML = soaks.map(s => {
+    const hrs = ((Date.now() - s.start) / 36e5).toFixed(1);
+    return `
+      <div class="soak-item">
+        <div>
+          <strong>${escapeHtml(s.label)}</strong>
+          <div class="meta">${s.count} seed(s) • Started ${new Date(s.start).toLocaleString()} • <strong>${hrs} hrs</strong></div>
+        </div>
+        <button class="btn-danger btn-sm" onclick="removeSoak(${s.id})">Complete / Remove</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify({ packs, soaks }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'vaultseed-hub-v4-backup.json';
+  a.click();
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (Array.isArray(data.packs)) packs = data.packs;
+      if (Array.isArray(data.soaks)) soaks = data.soaks;
+      saveState();
+      renderCatalog();
+      renderSoaks();
+      alert('Backup imported!');
+    } catch (err) {
+      alert('Invalid JSON backup file.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetDefaults() {
+  if (!confirm('Reset VaultSeed Hub v4 to the default preloaded dataset?')) return;
+  packs = structuredClone(DEFAULT_PACKS);
+  soaks = [];
+  saveState();
+  renderCatalog();
+  renderSoaks();
+}
+
+applyLogo();
+updateStats();
+</script>
+</body>
+</html>
