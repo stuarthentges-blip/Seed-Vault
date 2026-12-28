@@ -26,15 +26,19 @@
     --radius: 14px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
-    padding-bottom: 72px;
+    padding-bottom: 76px;
   }
 
-  /* Clean Header */
+  /* Clean Responsive Header */
   header {
     position: sticky;
     top: 0;
@@ -42,52 +46,63 @@
     background: rgba(11, 16, 32, 0.96);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
-    padding: 10px 14px;
+    padding: 8px 12px;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
+    width: 100%;
   }
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     cursor: pointer;
     min-width: 0;
+    flex: 1 1 auto;
   }
   .brand-badge {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     border: 1.5px solid var(--green);
     background: var(--surface);
     display: grid;
     place-items: center;
     font-weight: 800;
-    font-size: 12px;
+    font-size: 11px;
     color: var(--green);
     overflow: hidden;
     flex-shrink: 0;
   }
   .brand-badge img { width: 100%; height: 100%; object-fit: cover; }
   .brand h1 {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
     color: var(--text);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .header-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .header-actions {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
 
   button, .btn {
     background: var(--surface-2);
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 7px 11px;
-    font-size: 12.5px;
+    padding: 6px 10px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: 0.14s ease;
+    white-space: nowrap;
   }
   button:hover { border-color: var(--cyan); }
   button:active { transform: scale(0.97); }
@@ -96,7 +111,12 @@
   .btn-sm { padding: 5px 8px; font-size: 11.5px; border-radius: 8px; }
   .btn-learn { background: rgba(192, 132, 252, 0.16); color: var(--purple); border-color: rgba(192, 132, 252, 0.45); }
 
-  main { max-width: 1140px; margin: 0 auto; padding: 14px 14px; }
+  main {
+    width: 100%;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 12px;
+  }
   .hidden { display: none !important; }
 
   /* Interactive Toast / Feedback Bar */
@@ -129,26 +149,27 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 16px;
+    padding: 14px;
     margin-bottom: 12px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
   }
-  .hub-stats { display: grid; grid-template-columns: repeat(4, minmax(70px, 1fr)); gap: 8px; width: 100%; }
+  .hub-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; }
   .stat {
     background: var(--surface-2);
-    padding: 10px 10px;
+    padding: 8px 6px;
     border-radius: 12px;
     border: 1px solid rgba(255,255,255,0.06);
     cursor: pointer;
     text-align: left;
+    min-width: 0;
   }
   .stat:hover { border-color: var(--cyan); }
-  .stat strong { display: block; font-size: 18px; color: var(--cyan); }
-  .stat span { font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+  .stat strong { display: block; font-size: 16px; color: var(--cyan); }
+  .stat span { font-size: 10px; color: var(--muted); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 
   /* Daily Vault Fact */
   .tip-card {
@@ -161,7 +182,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     cursor: pointer;
   }
   .tip-card:hover { border-color: var(--amber); }
@@ -178,14 +199,14 @@
     border: 1px solid var(--border);
     border-top: 3px solid var(--tile-color, var(--cyan));
     border-radius: 14px;
-    padding: 16px;
+    padding: 15px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
   .tile:hover { border-color: var(--tile-color, var(--cyan)); }
-  .tile h2 { font-size: 15.5px; }
+  .tile h2 { font-size: 15px; }
   .tile p { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
   .tile .pill {
     margin-top: auto;
@@ -211,12 +232,15 @@
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 9px 11px;
+    padding: 9px 10px;
     font-size: 13px;
     outline: none;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
   input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
-  .search-input { flex: 1; min-width: 200px; }
+  .search-input { flex: 1 1 180px; }
 
   .index-bar {
     display: flex;
@@ -258,7 +282,7 @@
   /* Cards */
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 12px;
   }
   .card {
@@ -270,6 +294,7 @@
     flex-direction: column;
     gap: 8px;
     cursor: pointer;
+    min-width: 0;
   }
   .card:hover { border-color: var(--cyan); }
   .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -292,8 +317,8 @@
     border-radius: 6px;
     white-space: nowrap;
   }
-  .card h3 { font-size: 14.5px; line-height: 1.3; }
-  .meta { font-size: 12px; color: var(--muted); }
+  .card h3 { font-size: 14.5px; line-height: 1.3; word-break: break-word; }
+  .meta { font-size: 12px; color: var(--muted); word-break: break-word; }
   .meta-term {
     color: var(--cyan);
     text-decoration: underline dotted;
@@ -301,7 +326,7 @@
     cursor: pointer;
     font-weight: 600;
   }
-  .lineage { font-size: 12.5px; color: #e2e8f0; background: var(--surface-2); padding: 7px 9px; border-radius: 8px; }
+  .lineage { font-size: 12.5px; color: #e2e8f0; background: var(--surface-2); padding: 7px 9px; border-radius: 8px; word-break: break-word; }
   .flags { display: flex; flex-wrap: wrap; gap: 5px; }
   .flag {
     font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
@@ -328,12 +353,39 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 15px;
+    padding: 14px;
     margin-bottom: 12px;
+    width: 100%;
+    overflow: hidden;
   }
   .soak-item {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
     gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* Lab Sub-Tabs */
+  .lab-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .lab-tab {
+    flex: 1 1 90px;
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .lab-tab.active {
+    background: rgba(192, 132, 252, 0.16);
+    border-color: var(--purple);
+    color: var(--text);
   }
 
   /* Collapsible Playbook */
@@ -341,7 +393,7 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 12px 15px;
+    padding: 12px 14px;
     margin-bottom: 12px;
   }
   details.playbook summary {
@@ -376,24 +428,53 @@
     max-width: 420px;
     border-collapse: collapse;
     margin: 12px 0;
+    table-layout: fixed;
   }
   .punnett-table th, .punnett-table td {
     border: 1px solid var(--border);
-    padding: 10px;
+    padding: 9px 6px;
     text-align: center;
-    font-size: 13px;
+    font-size: 12.5px;
+    word-break: break-word;
   }
   .punnett-table th { background: var(--surface-2); color: var(--cyan); font-weight: 800; }
   .punnett-table td { background: rgba(25, 36, 64, 0.55); }
-  .geno-pill { display: inline-block; padding: 2px 7px; border-radius: 6px; font-weight: 800; font-size: 12px; background: rgba(34,197,94,0.16); color: var(--green); margin-bottom: 3px; }
+  .geno-pill { display: inline-block; padding: 2px 7px; border-radius: 6px; font-weight: 800; font-size: 12px; background: rgba(34,197,94,0.16); color: var(--green); margin-bottom: 2px; }
+  .geno-het { background: rgba(34,211,238,0.16); color: var(--cyan); }
   .geno-recessive { background: rgba(192,132,252,0.18); color: var(--purple); }
   .prob-bars { display: grid; gap: 8px; margin-top: 10px; }
   .prob-row { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
   .prob-track { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
   .prob-fill { height: 100%; border-radius: 999px; }
+  .trait-note {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface-2);
+    border-left: 3px solid var(--purple);
+    border-radius: 8px;
+    padding: 8px 10px;
+    line-height: 1.4;
+  }
+
+  /* Quiz */
+  .quiz-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    margin-top: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 13px;
+    white-space: normal;
+  }
+  .quiz-opt.correct { border-color: var(--green); background: rgba(34, 197, 94, 0.16); color: #dcfce7; }
+  .quiz-opt.wrong { border-color: var(--rose); background: rgba(251, 113, 133, 0.16); color: #ffe4e6; }
 
   /* Glossary Grid */
-  .glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
   .gloss-card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -422,12 +503,21 @@
   .modal {
     background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
     width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
-    padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    padding: 16px; display: flex; flex-direction: column; gap: 12px;
   }
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .form-group.full { grid-column: 1 / -1; }
   .form-group label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+  @media (max-width: 520px) {
+    header { padding: 8px 10px; gap: 6px; }
+    .brand h1 { font-size: 14px; }
+    .header-actions { width: 100%; justify-content: space-between; }
+    .header-actions button { flex: 1 1 0; text-align: center; padding: 7px 6px; font-size: 11.5px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .hub-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 </style>
 </head>
 <body>
@@ -440,7 +530,7 @@
   <div class="header-actions">
     <button onclick="openView('hub'); notify('Hub view');">Hub</button>
     <button onclick="openView('catalog', 'all'); notify('Full vault opened');">Vault</button>
-    <button onclick="openView('learn'); notify('Breeding Lab & Punnett Calculator');">Lab</button>
+    <button onclick="openView('learn'); notify('Genetics Lab opened');">Lab</button>
     <button class="btn-primary" onclick="openModal()">+ Add</button>
   </div>
 </header>
@@ -450,7 +540,7 @@
   <section id="view-hub">
     <div class="hub-hero">
       <div>
-        <h2 style="font-size:18px;margin-bottom:3px;">Inventory &amp; Cross Index</h2>
+        <h2 style="font-size:17px;margin-bottom:3px;">Inventory &amp; Cross Index</h2>
         <p style="color:var(--muted);font-size:12.5px;">Tap any stat, tile, flag, generation tag, or number chip to learn or inspect.</p>
       </div>
       <div class="hub-stats">
@@ -469,9 +559,8 @@
       </div>
     </div>
 
-    <!-- Daily Vault Fact / Breeder Tip -->
     <div class="tip-card" onclick="nextTip()">
-      <div>
+      <div style="min-width:0;">
         <div class="tip-label">Daily Vault Fact &amp; Breeder Tip (Tap for next)</div>
         <div class="tip-text" id="dailyTipText"></div>
       </div>
@@ -484,10 +573,10 @@
         <p>Exact vault-number lookup. #1 is Trufflez #1 × KayDee1; #2 is Tuff (clone) × Guicy G.</p>
         <span class="pill" id="pillSG">43 crosses</span>
       </div>
-      <div class="tile" style="--tile-color:var(--purple);" onclick="openView('learn'); notify('Punnett Square & Breeding Glossary opened');">
-        <h2>Genetics Lab &amp; Punnett</h2>
-        <p>Interactive trait calculator (Photo/Auto, THC/CBD, Herm odds) + tappable F1/F2/IBL glossary.</p>
-        <span class="pill">Interactive Tool</span>
+      <div class="tile" style="--tile-color:var(--purple);" onclick="openView('learn'); notify('Genetics Lab opened');">
+        <h2>Genetics Lab &amp; Quiz</h2>
+        <p>8-trait Punnett calculator, Pheno-Hunt Odds, interactive Cross Quiz, and searchable glossary.</p>
+        <span class="pill">Interactive Lab</span>
       </div>
       <div class="tile" style="--tile-color:var(--cyan);" onclick="openView('catalog', 'all'); notify('All vault entries loaded');">
         <h2>All Vault Entries</h2>
@@ -516,7 +605,7 @@
   <section id="view-catalog" class="hidden">
     <div class="toolbar">
       <input id="searchInput" class="search-input" type="text" placeholder="Search cultivar, breeder, lineage, or #number..." oninput="renderCatalog()" />
-      <select id="filterSelect" onchange="activeVaultChip=null; renderCatalog(); notify('Filter: ' + this.options[this.selectedIndex].text);">
+      <select id="filterSelect" style="width:auto;flex:1 1 140px;" onchange="activeVaultChip=null; renderCatalog(); notify('Filter: ' + this.options[this.selectedIndex].text);">
         <option value="all">All Entries</option>
         <option value="sg">Supreme Green (#1–#43)</option>
         <option value="commercial">Commercial Packs</option>
@@ -555,7 +644,7 @@
       <h2 style="font-size:16px;margin-bottom:10px;color:var(--amber);">Start New Soak</h2>
       <div class="toolbar" style="margin-bottom:0;">
         <input id="soakLabel" class="search-input" type="text" placeholder="Cultivar / Vault # (e.g. #1 Trufflez #1 × KayDee1)" />
-        <input id="soakCount" type="number" min="1" value="1" style="width:86px;" />
+        <input id="soakCount" type="number" min="1" value="1" style="width:76px;flex:0 0 76px;" />
         <button class="btn-primary" onclick="addSoak()">Start Soak</button>
       </div>
     </div>
@@ -565,43 +654,87 @@
     </div>
   </section>
 
-  <!-- GENETICS LAB (PUNNETT CALCULATOR + GLOSSARY) -->
+  <!-- GENETICS LAB -->
   <section id="view-learn" class="hidden">
-    <div class="panel">
-      <h2 style="font-size:17px;margin-bottom:4px;color:var(--purple);">Punnett Square &amp; Trait Inheritance Calculator</h2>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Pick a classic single-gene trait and two parent genotypes to inspect F1/F2 Mendelian odds.</p>
-      <div class="form-grid" style="max-width:620px;">
+    <div class="lab-tabs">
+      <button class="lab-tab active" data-tab="punnett" onclick="openLabTab('punnett')">Punnett</button>
+      <button class="lab-tab" data-tab="pheno" onclick="openLabTab('pheno')">Pheno Odds</button>
+      <button class="lab-tab" data-tab="quiz" onclick="openLabTab('quiz')">Breeding Quiz</button>
+      <button class="lab-tab" data-tab="glossary" onclick="openLabTab('glossary')">Glossary</button>
+    </div>
+
+    <!-- TAB 1: PUNNETT -->
+    <div id="lab-punnett" class="panel">
+      <h2 style="font-size:17px;margin-bottom:4px;color:var(--purple);">Punnett Square &amp; Trait Calculator</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">8 trait models with live odds and quick-preset scenarios.</p>
+      <div class="toolbar" style="margin-bottom:10px;">
+        <button class="btn-sm" onclick="applyPreset('photo','PP','pp')">Photo × Auto (F1)</button>
+        <button class="btn-sm" onclick="applyPreset('photo','Pp','Pp')">F1 × F1 (F2 Auto)</button>
+        <button class="btn-sm" onclick="applyPreset('chem','PP','pp')">THC × CBD (1:1)</button>
+        <button class="btn-sm" onclick="applyPreset('sex','XX','XY')">Reg (50/50)</button>
+      </div>
+      <div class="form-grid" style="max-width:640px;">
         <div class="form-group full">
           <label>Trait Model</label>
-          <select id="punnettTrait" onchange="renderPunnett()">
+          <select id="punnettTrait" onchange="onTraitChange()">
             <option value="photo">Photoperiod (P) vs. Autoflower (p — recessive)</option>
-            <option value="chem">Chemotype: High-THC (T) vs. CBD (t — codominant Tt = 1:1)</option>
-            <option value="herm">Intersex / Herm Sensitivity (S = stable, s = prone)</option>
+            <option value="chem">Chemotype: High-THC (T) vs. CBD (t — codominant 1:1)</option>
+            <option value="herm">Intersex / Herm Stability (S = stable, s = stress-prone)</option>
+            <option value="sex">Seed Sex Chromosomes (Reg XX×XY, Fem XX×XX)</option>
+            <option value="purple">Purple / Anthocyanin (A = green, a = heavy purple)</option>
+            <option value="mold">PM / Mold Resistance (R = resistant, r = susceptible)</option>
+            <option value="stretch">Internode Stretch / Height (H = tall, h = compact)</option>
+            <option value="terp">Terpene Dominance (M = monoterpene/bright, m = gas/earth)</option>
           </select>
         </div>
         <div class="form-group">
           <label>Mother (♀ — listed first)</label>
-          <select id="punnettP1" onchange="renderPunnett()">
-            <option value="PP">PP (Homozygous Dominant)</option>
-            <option value="Pp" selected>Pp (Heterozygous Carrier)</option>
-            <option value="pp">pp (Homozygous Recessive)</option>
-          </select>
+          <select id="punnettP1" onchange="renderPunnett()"></select>
         </div>
         <div class="form-group">
           <label>Father / Donor (♂ — listed second)</label>
-          <select id="punnettP2" onchange="renderPunnett()">
-            <option value="PP">PP (Homozygous Dominant)</option>
-            <option value="Pp" selected>Pp (Heterozygous Carrier)</option>
-            <option value="pp">pp (Homozygous Recessive)</option>
-          </select>
+          <select id="punnettP2" onchange="renderPunnett()"></select>
         </div>
       </div>
       <div id="punnettOutput"></div>
     </div>
 
-    <div class="panel">
-      <h2 style="font-size:17px;margin-bottom:4px;color:var(--cyan);">Breeding Glossary</h2>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">You can also tap any tag or type label directly on a vault card to pop these definitions.</p>
+    <!-- TAB 2: PHENO-HUNT ODDS CALCULATOR -->
+    <div id="lab-pheno" class="panel hidden">
+      <h2 style="font-size:17px;margin-bottom:4px;color:var(--green);">Pheno-Hunt Odds Calculator</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Estimate the probability of finding at least 1 keeper plant with a target trait when popping seeds.</p>
+      <div class="form-grid" style="max-width:620px;">
+        <div class="form-group">
+          <label>Seeds Popped</label>
+          <input id="phenoN" type="number" min="1" max="500" value="10" oninput="renderPhenoOdds()" />
+        </div>
+        <div class="form-group">
+          <label>Target Trait Frequency (%)</label>
+          <select id="phenoP" onchange="renderPhenoOdds()">
+            <option value="0.50">50% (e.g., Reg female OR 1:1 trait)</option>
+            <option value="0.25" selected>25% (e.g., F2 recessive like Auto/Purple)</option>
+            <option value="0.125">12.5% (25% recessive + must be female)</option>
+            <option value="0.0625">6.25% (Two recessive traits in F2)</option>
+            <option value="0.01">1% (True 1-in-100 unicorn keeper)</option>
+          </select>
+        </div>
+      </div>
+      <div id="phenoOutput" style="margin-top:12px;"></div>
+    </div>
+
+    <!-- TAB 3: BREEDING QUIZ -->
+    <div id="lab-quiz" class="panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <h2 style="font-size:17px;color:var(--amber);">Interactive Breeding Quiz</h2>
+        <span class="id-tag" id="quizScore">Score: 0 / 0</span>
+      </div>
+      <div id="quizBox"></div>
+    </div>
+
+    <!-- TAB 4: SEARCHABLE GLOSSARY -->
+    <div id="lab-glossary" class="panel hidden">
+      <h2 style="font-size:17px;margin-bottom:6px;color:var(--cyan);">Breeding Glossary</h2>
+      <input id="glossarySearch" type="text" placeholder="Filter terms (e.g. F2, BX, S1, IBL, VPD, STS)..." oninput="renderGlossary()" style="margin-bottom:12px;" />
       <div id="glossaryGrid" class="glossary-grid"></div>
     </div>
   </section>
@@ -612,7 +745,7 @@
       <h2 style="font-size:16px;margin-bottom:6px;color:var(--green);">App Icon (9479.jpg)</h2>
       <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Optional local override for the header badge. Keep 9479.jpg in the repo root for Add to Home Screen.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <input type="file" accept="image/*" onchange="handleIconUpload(event)" />
+        <input type="file" accept="image/*" style="width:auto;" onchange="handleIconUpload(event)" />
         <button class="btn-danger btn-sm" onclick="clearIcon()">Reset Icon</button>
       </div>
     </div>
@@ -787,9 +920,13 @@ const GLOSSARY = {
   'F1': 'First filial generation from crossing two distinct parents. When both parents are stabilized, F1 offspring are vigorous (hybrid vigor) and relatively uniform.',
   'F2': 'Second filial generation made by crossing two F1 siblings (like SG #28 G.G. × G.G. F2). Genes segregate here—expect maximum phenotype variety for pheno-hunting.',
   'IBL': 'Inbred Line (typically F5+ or heavily selected open-pollinated). Very uniform traits that breed true, though excessive inbreeding can reduce vigor (inbreeding depression).',
+  'BX (Backcross)': 'Crossing an offspring back to one of its original parents (e.g. BX1, BX2) to lock in a specific clone-only mom or standout trait in seed form.',
+  'S1 (Selfed)': 'Self-pollination made by reversing a female plant with STS or CS and dusting itself (or an identical clone). Preserves traits closely, though hidden recessives appear.',
+  'STS / CS': 'Silver Thiosulfate or Colloidal Silver—blocks ethylene in female flowers so they grow pollen sacs carrying only X chromosomes for feminized seed making.',
+  'Polyhybrid': 'A cross between two already-hybridized parents (most modern dessert lines). High vigor and loud terps, but wider pheno spread than true IBLs.',
   'Reg': 'Regular seeds produce both male and female plants (~50/50 split). Essential for making new pollen-donor crosses and keeping true breeding stock.',
   'Fem': 'Feminized seeds are made by reversing a female plant to produce pollen with only X chromosomes, yielding ~99%+ female plants.',
-  'Auto Fem': 'Autoflowering feminized seeds flower by age rather than light cycle (recessive ruderalis trait). Crossing an Auto with a Photo yields 100% photoperiod F1s that carry the auto gene.',
+  'Auto Fem': 'Autoflowering feminized seeds flower by age rather than light cycle (recessive ruderalis trait). Crossing an Auto with a Photo yields 100% photoperiod F1s carrying the auto gene.',
   'Bagseed': 'Seeds found inside finished flower. Because the pollen donor is usually unknown (stress herm or rogue pollen), treat lineage as maternal reference only.',
   'Open/Herm Pollination': 'Flag indicating pollination occurred unintentionally or from an intersex plant. Offspring can be gems, but always watch closely for late-flower nanners.',
   'Pollen Donor': 'The male (or reversed female) parent providing pollen. Always written SECOND in standard breeding notation: Female × Male.',
@@ -798,18 +935,100 @@ const GLOSSARY = {
   'Bonus Mix': 'Vial containing more than one cross—like SG #32 which holds B.B.M. × G.G. plus 20 bonus B.D. × G.G. seeds.',
   'Commercial': 'Packaged breeder release (Seedsman, HSC, Riot, etc.) rather than an in-house Supreme Green cross or dispensary bagseed.',
   'Supreme Green': 'In-house vault series indexed strictly #1 through #43. Tap any # chip to pull that exact cross.',
-  'Selection': 'A specific keeper phenotype chosen from a seed hunt (e.g. Trufflez #1 vs #4) and kept as a mother or clone.'
+  'Selection': 'A specific keeper phenotype chosen from a seed hunt (e.g. Trufflez #1 vs #4) and kept as a mother or clone.',
+  'VPD': 'Vapor Pressure Deficit—the balance between air temperature and humidity driving transpiration. Proper VPD lowers mold risk and maximizes nutrient uptake.'
 };
 
 const VAULT_TIPS = [
   'Naming rule: Female (mother) always goes FIRST, Male (pollen donor) goes SECOND — e.g. #1 Trufflez #1 × KayDee1.',
   'F2 is the goldmine for pheno-hunting: crossing two F1 siblings unlocks recessive traits that stayed hidden in the F1.',
-  'Selection intensity matters: popping 10 seeds lets you spot standouts, but popping 50–100+ is how breeders lock in rare traits.',
+  'Selection intensity matters: popping 10 seeds gives ~94% odds at a 25% trait, but finding a 1-in-100 unicorn takes volume.',
   'Crossing a Photo (PP) × Auto (pp) gives 100% photoperiod F1s (Pp). Cross those F1s together (Pp × Pp) and ~25% of the F2 will be true autos (pp).',
   'Always label pollen donors clearly and keep backup vials airtight at ~40–45°F in the dark. Every ~9°F drop roughly doubles seed lifespan.',
   'Open-pollinated bagseeds are wildcards: you know the mother, not the father—great for fun hunts, risky for stabilized breeding projects.'
 ];
 
+const TRAIT_MODELS = {
+  photo: {
+    a:'P', b:'p',
+    dom:'Photoperiod (true breeding)',
+    het:'Photoperiod (carries Auto gene)',
+    rec:'Autoflower (true breeding)',
+    p1Opts:[['PP','PP — Photo (no auto gene)'],['Pp','Pp — Photo (auto carrier)'],['pp','pp — Autoflower']],
+    p2Opts:[['PP','PP — Photo (no auto gene)'],['Pp','Pp — Photo (auto carrier)'],['pp','pp — Autoflower']],
+    note:'Autoflower is a classic single-locus recessive trait. Photo (PP) × Auto (pp) produces 100% photoperiod F1s (Pp). Crossing those F1s yields ~25% true autos (pp) in F2.'
+  },
+  chem: {
+    a:'T', b:'t',
+    dom:'Type I — High-THC',
+    het:'Type II — Balanced 1:1 THC:CBD',
+    rec:'Type III — High-CBD / Hemp',
+    p1Opts:[['PP','TT — High-THC (Type I)'],['Pp','Tt — 1:1 Balanced (Type II)'],['pp','tt — High-CBD (Type III)']],
+    p2Opts:[['PP','TT — High-THC (Type I)'],['Pp','Tt — 1:1 Balanced (Type II)'],['pp','tt — High-CBD (Type III)']],
+    note:'Bt/Bd synthase alleles behave codominantly: heterozygous plants (Tt) typically express a balanced ~1:1 THC:CBD ratio.'
+  },
+  herm: {
+    a:'S', b:'s',
+    dom:'Stable (low intersex risk)',
+    het:'Carrier (watch late-flower stress)',
+    rec:'Herm-prone (high nanner risk)',
+    p1Opts:[['PP','SS — Stress-tested Stable'],['Pp','Ss — Carrier / Unknown'],['pp','ss — Herm-prone / Unstable']],
+    p2Opts:[['PP','SS — Stress-tested Stable'],['Pp','Ss — Carrier / Unknown'],['pp','ss — Herm-prone / Unstable']],
+    note:'Simplified model—real intersex behavior is polygenic and triggered by light leaks, heat, or root stress, but eliminating prone donors rapidly lowers offspring risk.'
+  },
+  sex: {
+    isSex: true,
+    p1Opts:[['XX','XX — Standard Female']],
+    p2Opts:[['XY','XY — Regular Male (50/50)'],['XX','XX — Reversed Female (Fem/S1)']],
+    note:'Regular pollen (XY) yields a ~50/50 male-to-female split. Reversed female pollen (XX from STS/CS) carries only X chromosomes, yielding ~99%+ female seeds.'
+  },
+  purple: {
+    a:'A', b:'a',
+    dom:'Green (minimal purple)',
+    het:'Green (cold-reactive carrier)',
+    rec:'Purple / Heavy Anthocyanin',
+    p1Opts:[['PP','AA — Green'],['Pp','Aa — Carrier (fades purple in cold)'],['pp','aa — True Purple']],
+    p2Opts:[['PP','AA — Green'],['Pp','Aa — Carrier (fades purple in cold)'],['pp','aa — True Purple']],
+    note:'Cool night temps (10–15°F drop) can bring out purple fades in carriers, while true homozygous lines stack anthocyanin even in warmer rooms.'
+  },
+  mold: {
+    a:'R', b:'r',
+    dom:'Resistant (strong PM/mold defense)',
+    het:'Moderate / Partial Resistance',
+    rec:'Susceptible (needs tight VPD/airflow)',
+    p1Opts:[['PP','RR — Highly Resistant'],['Pp','Rr — Moderate Resistance'],['pp','rr — Susceptible']],
+    p2Opts:[['PP','RR — Highly Resistant'],['Pp','Rr — Moderate Resistance'],['pp','rr — Susceptible']],
+    note:'Useful model for outdoor or humid runs. Pair susceptible dessert cultivars with resistant donors to breed hardier F1s and F2s.'
+  },
+  stretch: {
+    a:'H', b:'h',
+    dom:'Tall / High Stretch (2–3×)',
+    het:'Medium / Balanced Hybrid',
+    rec:'Compact / Short Internodes',
+    p1Opts:[['PP','HH — Tall / Stretchy'],['Pp','Hh — Medium Stretch'],['pp','hh — Compact / Bushy']],
+    p2Opts:[['PP','HH — Tall / Stretchy'],['Pp','Hh — Medium Stretch'],['pp','hh — Compact / Bushy']],
+    note:'Actual canopy height also depends on PPFD, blue/red light spectrum, and veg time, but this captures the basic Mendelian inheritance pattern.'
+  },
+  terp: {
+    a:'M', b:'m',
+    dom:'Monoterpene-Dominant (Bright / Citrus / Fruit)',
+    het:'Blended Sweet-Gas Profile',
+    rec:'Sesquiterpene / Earthy-Gas Heavy',
+    p1Opts:[['PP','MM — Bright / Fruit Dominant'],['Pp','Mm — Balanced Blend'],['pp','mm — Gas / Earth Heavy']],
+    p2Opts:[['PP','MM — Bright / Fruit Dominant'],['Pp','Mm — Balanced Blend'],['pp','mm — Gas / Earth Heavy']],
+    note:'Real terpene profiles come from dozens of terpene synthases, so treat this as a simplified shorthand for hunting fruit vs. gas leaners.'
+  }
+};
+
+const QUIZ = [
+  { q: 'In standard breeding notation (e.g., #1 Trufflez #1 × KayDee1), which parent is listed FIRST?', opts: ['Female (seed plant)', 'Male (pollen donor)', 'Whichever is older'], a: 0, exp: 'Female (♀) always goes first; Male (♂) pollen donor goes second.' },
+  { q: 'If you cross a pure Photoperiod (PP) with a pure Autoflower (pp), what % of the F1 will be Autoflowers?', opts: ['0%', '25%', '50%'], a: 0, exp: 'Autoflower is recessive—100% of the F1 will be Pp (photoperiod carriers).' },
+  { q: 'When you cross two F1 siblings (Pp × Pp) from a Photo × Auto cross, what % of the F2 will be true Autoflowers?', opts: ['25%', '50%', '75%'], a: 0, exp: 'In a classic Mendelian F2 cross, 1 in 4 (25%) inherits both recessive alleles (pp).' },
+  { q: 'What chromosome pairing yields ~99%+ feminized seeds?', opts: ['XX × XY', 'XX × XX (reversed female)', 'YY × XX'], a: 1, exp: 'Reversing a female (STS/CS) creates XX pollen with no Y chromosome, yielding female seeds.' },
+  { q: 'What does BX1 stand for on a seed pack?', opts: ['Box #1', 'Backcross generation 1', 'Blueberry Cross 1'], a: 1, exp: 'BX1 means an offspring was crossed back to one of its original parents to lock in traits.' }
+];
+
+let quizIdx = 0, quizCorrect = 0, quizAnswered = 0;
 let tipIdx = Math.floor(Math.random() * VAULT_TIPS.length);
 let packs = JSON.parse(localStorage.getItem(STORAGE_PACKS) || 'null') || structuredClone(DEFAULT_PACKS);
 let soaks = JSON.parse(localStorage.getItem(STORAGE_SOAKS) || '[]');
@@ -895,47 +1114,140 @@ function openLineage(id) {
 }
 function closeLineageModal() { document.getElementById('lineageModal').classList.add('hidden'); }
 
+function openLabTab(tab) {
+  ['punnett','pheno','quiz','glossary'].forEach(t => {
+    document.getElementById('lab-' + t).classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('.lab-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if (tab === 'pheno') renderPhenoOdds();
+  if (tab === 'quiz') renderQuiz();
+  if (tab === 'glossary') renderGlossary();
+}
+
+function applyPreset(trait, p1, p2) {
+  document.getElementById('punnettTrait').value = trait;
+  onTraitChange();
+  document.getElementById('punnettP1').value = p1;
+  document.getElementById('punnettP2').value = p2;
+  renderPunnett();
+  notify('Loaded preset: ' + trait.toUpperCase());
+}
+
+function onTraitChange() {
+  const key = document.getElementById('punnettTrait').value;
+  const m = TRAIT_MODELS[key];
+  const s1 = document.getElementById('punnettP1');
+  const s2 = document.getElementById('punnettP2');
+  s1.innerHTML = m.p1Opts.map(([val, lbl]) => `<option value="${val}">${lbl}</option>`).join('');
+  s2.innerHTML = m.p2Opts.map(([val, lbl]) => `<option value="${val}">${lbl}</option>`).join('');
+  if (!m.isSex) { s1.value = 'Pp'; s2.value = 'Pp'; }
+  renderPunnett();
+}
+
 function renderPunnett() {
-  const trait = document.getElementById('punnettTrait').value;
+  const key = document.getElementById('punnettTrait').value;
+  const m = TRAIT_MODELS[key];
+  if (!document.getElementById('punnettP1').options.length) { onTraitChange(); return; }
   const p1 = document.getElementById('punnettP1').value;
   const p2 = document.getElementById('punnettP2').value;
-  const labels = {
-    photo: { dom:'Photoperiod', het:'Photoperiod (Auto carrier)', rec:'Autoflower (true breeding)', a:'P', b:'p' },
-    chem:  { dom:'High-THC', het:'Balanced 1:1 THC:CBD', rec:'High-CBD', a:'T', b:'t' },
-    herm:  { dom:'Stable (low herm)', het:'Carrier (watch stress)', rec:'Herm-prone', a:'S', b:'s' }
-  }[trait];
 
-  const g1 = [p1[0] === 'P' ? labels.a : labels.b, p1[1] === 'P' ? labels.a : labels.b];
-  const g2 = [p2[0] === 'P' ? labels.a : labels.b, p2[1] === 'P' ? labels.a : labels.b];
-  const norm = (x, y) => (x === labels.a || y === labels.a) ? (x === y ? x+y : labels.a+labels.b) : x+y;
-  const grid = [
-    [norm(g1[0], g2[0]), norm(g1[0], g2[1])],
-    [norm(g1[1], g2[0]), norm(g1[1], g2[1])]
-  ];
+  if (m.isSex) {
+    const g1 = [p1[0], p1[1]], g2 = [p2[0], p2[1]];
+    const pair = (a, b) => (a === 'Y' || b === 'Y') ? 'XY' : 'XX';
+    const grid = [[pair(g1[0], g2[0]), pair(g1[0], g2[1])], [pair(g1[1], g2[0]), pair(g1[1], g2[1])]];
+    const flat = grid.flat();
+    const cF = flat.filter(x => x === 'XX').length * 25;
+    const cM = flat.filter(x => x === 'XY').length * 25;
+    const cell = g => `<span class="geno-pill ${g === 'XY' ? 'geno-het' : ''}">${g}</span>`;
+    document.getElementById('punnettOutput').innerHTML = `
+      <table class="punnett-table">
+        <tr><th>♀ \ ♂</th><th>${g2[0]}</th><th>${g2[1]}</th></tr>
+        <tr><th>${g1[0]}</th><td>${cell(grid[0][0])}</td><td>${cell(grid[0][1])}</td></tr>
+        <tr><th>${g1[1]}</th><td>${cell(grid[1][0])}</td><td>${cell(grid[1][1])}</td></tr>
+      </table>
+      <div class="prob-bars">
+        <div class="prob-row"><div><strong>${cF}%</strong> — Female (XX)</div><div class="prob-track"><div class="prob-fill" style="width:${cF}%;background:var(--green);"></div></div></div>
+        <div class="prob-row"><div><strong>${cM}%</strong> — Male (XY)</div><div class="prob-track"><div class="prob-fill" style="width:${cM}%;background:var(--cyan);"></div></div></div>
+      </div>
+      <div class="trait-note">${m.note}</div>`;
+    return;
+  }
+
+  const g1 = [p1[0] === 'P' ? m.a : m.b, p1[1] === 'P' ? m.a : m.b];
+  const g2 = [p2[0] === 'P' ? m.a : m.b, p2[1] === 'P' ? m.a : m.b];
+  const norm = (x, y) => (x === m.a || y === m.a) ? (x === y ? x+y : m.a+m.b) : x+y;
+  const grid = [[norm(g1[0], g2[0]), norm(g1[0], g2[1])], [norm(g1[1], g2[0]), norm(g1[1], g2[1])]];
   const flat = grid.flat();
-  const cDom = flat.filter(x => x === labels.a+labels.a).length * 25;
-  const cHet = flat.filter(x => x === labels.a+labels.b).length * 25;
-  const cRec = flat.filter(x => x === labels.b+labels.b).length * 25;
-
-  const cellHtml = g => `<span class="geno-pill ${g === labels.b+labels.b ? 'geno-recessive' : ''}">${g}</span>`;
+  const cDom = flat.filter(x => x === m.a+m.a).length * 25;
+  const cHet = flat.filter(x => x === m.a+m.b).length * 25;
+  const cRec = flat.filter(x => x === m.b+m.b).length * 25;
+  const cell = g => `<span class="geno-pill ${g === m.b+m.b ? 'geno-recessive' : (g === m.a+m.b ? 'geno-het' : '')}">${g}</span>`;
   document.getElementById('punnettOutput').innerHTML = `
     <table class="punnett-table">
       <tr><th>♀ \ ♂</th><th>${g2[0]}</th><th>${g2[1]}</th></tr>
-      <tr><th>${g1[0]}</th><td>${cellHtml(grid[0][0])}</td><td>${cellHtml(grid[0][1])}</td></tr>
-      <tr><th>${g1[1]}</th><td>${cellHtml(grid[1][0])}</td><td>${cellHtml(grid[1][1])}</td></tr>
+      <tr><th>${g1[0]}</th><td>${cell(grid[0][0])}</td><td>${cell(grid[0][1])}</td></tr>
+      <tr><th>${g1[1]}</th><td>${cell(grid[1][0])}</td><td>${cell(grid[1][1])}</td></tr>
     </table>
     <div class="prob-bars">
-      <div class="prob-row"><div><strong>${cDom}%</strong> — ${labels.dom} (${labels.a+labels.a})</div><div class="prob-track"><div class="prob-fill" style="width:${cDom}%;background:var(--green);"></div></div></div>
-      <div class="prob-row"><div><strong>${cHet}%</strong> — ${labels.het} (${labels.a+labels.b})</div><div class="prob-track"><div class="prob-fill" style="width:${cHet}%;background:var(--cyan);"></div></div></div>
-      <div class="prob-row"><div><strong>${cRec}%</strong> — ${labels.rec} (${labels.b+labels.b})</div><div class="prob-track"><div class="prob-fill" style="width:${cRec}%;background:var(--purple);"></div></div></div>
+      <div class="prob-row"><div><strong>${cDom}%</strong> — ${m.dom} (${m.a+m.a})</div><div class="prob-track"><div class="prob-fill" style="width:${cDom}%;background:var(--green);"></div></div></div>
+      <div class="prob-row"><div><strong>${cHet}%</strong> — ${m.het} (${m.a+m.b})</div><div class="prob-track"><div class="prob-fill" style="width:${cHet}%;background:var(--cyan);"></div></div></div>
+      <div class="prob-row"><div><strong>${cRec}%</strong> — ${m.rec} (${m.b+m.b})</div><div class="prob-track"><div class="prob-fill" style="width:${cRec}%;background:var(--purple);"></div></div></div>
     </div>
+    <div class="trait-note">${m.note}</div>`;
+}
+
+function renderPhenoOdds() {
+  const n = Math.max(1, Number(document.getElementById('phenoN').value) || 1);
+  const p = Number(document.getElementById('phenoP').value) || 0.25;
+  const odds = (1 - Math.pow(1 - p, n)) * 100;
+  const n95 = Math.ceil(Math.log(1 - 0.95) / Math.log(1 - p));
+  document.getElementById('phenoOutput').innerHTML = `
+    <div class="lineage" style="margin-bottom:10px;">
+      Chance of finding <strong>at least 1 keeper</strong> in <strong>${n}</strong> seed(s):
+      <span style="color:var(--green);font-weight:800;font-size:16px;margin-left:6px;">${odds.toFixed(1)}%</span>
+    </div>
+    <div class="prob-track" style="height:14px;margin-bottom:8px;">
+      <div class="prob-fill" style="width:${Math.min(100, odds)}%;background:var(--green);"></div>
+    </div>
+    <div class="trait-note">To reach <strong>95% confidence</strong> of hitting that trait at least once, you need roughly <strong>${n95} seeds</strong> popped.</div>
   `;
 }
 
+function renderQuiz() {
+  const box = document.getElementById('quizBox');
+  document.getElementById('quizScore').textContent = `Score: ${quizCorrect} / ${quizAnswered}`;
+  if (quizIdx >= QUIZ.length) {
+    box.innerHTML = `<div class="lineage">Finished! You scored <strong>${quizCorrect} / ${QUIZ.length}</strong>.</div><button class="btn-primary" style="margin-top:10px;" onclick="quizIdx=0;quizCorrect=0;quizAnswered=0;renderQuiz();">Restart Quiz</button>`;
+    return;
+  }
+  const item = QUIZ[quizIdx];
+  box.innerHTML = `
+    <div style="font-size:14px;font-weight:700;margin-bottom:6px;">Q${quizIdx+1} of ${QUIZ.length}: ${escapeHtml(item.q)}</div>
+    ${item.opts.map((o, i) => `<button class="quiz-opt" onclick="answerQuiz(${i}, this)">${escapeHtml(o)}</button>`).join('')}
+    <div id="quizExp" class="trait-note hidden"></div>
+  `;
+}
+
+function answerQuiz(i, btn) {
+  if (document.querySelector('.quiz-opt.correct')) return;
+  const item = QUIZ[quizIdx];
+  quizAnswered++;
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts[item.a].classList.add('correct');
+  if (i === item.a) { quizCorrect++; notify('Correct!'); }
+  else { btn.classList.add('wrong'); notify('Not quite — see note below'); }
+  document.getElementById('quizScore').textContent = `Score: ${quizCorrect} / ${quizAnswered}`;
+  const exp = document.getElementById('quizExp');
+  exp.innerHTML = `${escapeHtml(item.exp)} <button class="btn-sm btn-primary" style="margin-top:8px;display:block;" onclick="quizIdx++;renderQuiz();">Next Question →</button>`;
+  exp.classList.remove('hidden');
+}
+
 function renderGlossary() {
-  document.getElementById('glossaryGrid').innerHTML = Object.entries(GLOSSARY).map(([k, v]) =>
+  const q = (document.getElementById('glossarySearch')?.value || '').trim().toLowerCase();
+  const entries = Object.entries(GLOSSARY).filter(([k, v]) => !q || k.toLowerCase().includes(q) || v.toLowerCase().includes(q));
+  document.getElementById('glossaryGrid').innerHTML = entries.map(([k, v]) =>
     `<div class="gloss-card"><strong>${escapeHtml(k)}</strong><p>${escapeHtml(v)}</p></div>`
-  ).join('');
+  ).join('') || `<p class="meta">No matching glossary terms.</p>`;
 }
 
 function getTotalSeeds() { return packs.reduce((sum, p) => sum + (Number(p.count) || 0), 0); }
@@ -967,7 +1279,12 @@ function openView(name, filterVal) {
     renderCatalog();
   }
   if (name === 'soaks') renderSoaks();
-  if (name === 'learn') { renderPunnett(); renderGlossary(); }
+  if (name === 'learn') {
+    if (!document.getElementById('punnettP1').options.length) onTraitChange();
+    else renderPunnett();
+    renderGlossary();
+    renderPhenoOdds();
+  }
   updateStats();
 }
 
@@ -1009,7 +1326,7 @@ function selectVaultChip(num) {
   if (match) {
     pin.classList.remove('hidden');
     pin.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
         <div><span class="vnum">#${match.vaultNum}</span><strong>${escapeHtml(match.cultivar)}</strong></div>
         <span class="id-tag">${escapeHtml(match.id)}</span>
       </div>
@@ -1103,7 +1420,7 @@ function renderCatalog() {
       <div class="card-foot">
         <div class="count-controls">
           <button class="btn-sm" onclick="adjustCount('${escapeAttr(p.id)}', -1, event)">-</button>
-          <span style="font-size:12px;font-weight:700;color:var(--cyan);min-width:56px;text-align:center;">${Number(p.count) || 0} seeds</span>
+          <span style="font-size:12px;font-weight:700;color:var(--cyan);min-width:54px;text-align:center;">${Number(p.count) || 0} seeds</span>
           <button class="btn-sm" onclick="adjustCount('${escapeAttr(p.id)}', 1, event)">+</button>
         </div>
         <div style="display:flex;gap:5px;">
@@ -1203,6 +1520,9 @@ function resetDefaults() {
 }
 
 document.getElementById('dailyTipText').textContent = VAULT_TIPS[tipIdx];
+onTraitChange();
+renderPhenoOdds();
+renderQuiz();
 applyIcon();
 updateStats();
 </script>
